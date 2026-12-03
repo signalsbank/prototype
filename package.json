@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
     "seed": "tsx scripts/seed.ts",
     "seed:verify": "tsx scripts/verify-dataset.ts"
   },

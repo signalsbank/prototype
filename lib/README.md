@@ -8,7 +8,7 @@ local, sin dependencias externas.
 | :--------------- | :--------------------------------------------------------------- | :------------- |
 | `catalog.ts`     | Tipo `SignalRecord` y lectura/escritura de `data/catalog.json`   | Implementado en #2; usado en #5, #6, #10 |
 | `edf/writer.ts`  | Escritor EDF mínimo, sin dependencias                            | Implementado en #2; reutilizable en #9 y #11 |
-| `edf/parser.ts`  | Parser EDF/EDF+ (cabecera, señales y anotaciones TAL)            | Issue #3 |
+| `edf/parser.ts`  | Parser EDF/EDF+ (cabecera, señales y anotaciones TAL)            | Implementado en #3; ver `edf/README.md` |
 | `auth.ts`        | Sesión de demostración y RBAC Admin/Consultor                    | Issue #4 |
 | `audit.ts`       | Registro local de eventos en `data/audit.log.json`               | Issues #10 y #11 |
 

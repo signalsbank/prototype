@@ -25,6 +25,7 @@ npm run build     # build de producción
 npm start         # sirve el build de producción
 npm run lint      # ESLint
 npm run typecheck # comprobación de tipos con TypeScript
+npm test          # pruebas unitarias (parser EDF/EDF+)
 npm run seed      # genera el dataset sintético y actualiza el catálogo
 npm run seed:verify # verifica el dataset generado
 ```
@@ -50,7 +51,7 @@ components/             UI compartida (navegación, placeholders)
 lib/                    lógica de negocio (ver lib/README.md)
   catalog.ts            esquema SignalRecord y acceso a data/catalog.json
   edf/writer.ts         escritor EDF mínimo
-  edf/                  parser EDF/EDF+ (issue #3)
+  edf/                  parser EDF/EDF+ (issue #3, documentado en lib/edf/README.md)
 data/
   catalog.json          metadatos de las señales
   audit.log.json        registro de auditoría local
@@ -113,7 +114,7 @@ ausencia de datos personales).
 | :---- | :------ |
 | #1 | Scaffold Next.js local-only y estructura base (completada) |
 | #2 | Esquema de catálogo y generador de dataset EDF sintético (completada) |
-| #3 | Parser EDF/EDF+ |
+| #3 | Parser EDF/EDF+ (completada) |
 | #4 | Login, roles y sesión de demostración |
 | #5 a #13 | Catálogo, ficha, visualizador, ingesta, administración, descarga, demo y UI |
 | #14 | QA del prototipo |
