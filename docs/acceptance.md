@@ -88,7 +88,42 @@ resultado.
 - Estado vacío dentro de la página cuando los filtros no devuelven resultados.
 - Papelera en una sección separada, visible solo para el Administrador.
 
+## Issue #6 — Ficha pública de señal
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa; se agrega `/admin/signals/[id]/edit` como ruta protegida |
+
+### Matriz de aceptación
+
+| Criterio | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Ficha pública | `GET /signals/ecg-01` sin cookie | **Pasa:** responde `200` y muestra la ficha completa |
+| Metadatos | Inspección del HTML de `ecg-01` | **Pasa:** tipo, patología, grupo etario, equipamiento, canales, frecuencia, duración, tamaño, fechas, sanitización y hash SHA-256 |
+| Canales desde EDF | Conteo de canales renderizados | **Pasa:** `ecg-01` 3 canales, `eeg-01` 8 canales, `eeg-15` 21 canales |
+| Datos de cada canal | Inspección de las tarjetas de canal | **Pasa:** etiqueta, unidad, rango físico, rango digital, frecuencia y transductor |
+| Visualizador | Enlace «Ver en el visualizador» | **Pasa:** enlaza a `#visor` y la sección existe en la ficha |
+| Descarga pública | `GET /signals/ecg-01` sin sesión | **Pasa:** no muestra «Descargar EDF»; muestra «Iniciar sesión para descargar» |
+| Descarga autenticada | `GET /signals/ecg-01` con cookie de Administrador y de Consultor | **Pasa:** ambos ven «Descargar EDF» |
+| Acciones de Administrador | Comparar ficha pública, Consultor y Administrador | **Pasa:** «Editar metadatos» y «Vista de Administrador» solo aparecen con rol Administrador |
+| Ruta de edición protegida | `/admin/signals/ecg-01/edit` sin sesión, Consultor y Administrador | **Pasa:** `307` al login, `403` y `200` respectivamente |
+| Señal inexistente | `GET /signals/no-existe` | **Pasa:** responde `404` con «Página no encontrada» |
+| Señal dada de baja | Se marcó temporalmente `ecg-15` como `deleted` y se consultó con y sin sesión | **Pasa:** público y Consultor reciben `404`; el Administrador recibe `200` con «Dado de baja» |
+| Restauración de datos | Se restauró `data/catalog.json` después de la prueba | **Pasa:** el catálogo vuelve a tener 30 registros activos |
+| Navegación | Inspección de breadcrumb y enlace de retorno | **Pasa:** Inicio / Catálogo / señal y «Volver al catálogo» |
+| Legibilidad móvil | Grid de una columna, hash con `break-all` y sin tablas anchas | **Pasa:** la ficha se apila en pantallas pequeñas |
+
+### Nota técnica
+
+Con Cache Components, `notFound()` dentro de la página conserva el estado `200`
+del shell inicial. Para devolver un `404` real en señales inexistentes o dadas
+de baja, la comprobación se hace en `proxy.ts` antes del streaming.
+
 ## Próximas verificaciones
 
-Las secciones de las issues #3, #6, #7, #8, #9, #10, #11, #12, #13 y #14
+Las secciones de las issues #3, #7, #8, #9, #10, #11, #12, #13 y #14
 se completarán a medida que se implementen y verifiquen esos flujos.

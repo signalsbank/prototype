@@ -87,7 +87,7 @@ app/                    rutas, layouts, estilos y páginas
   login/page.tsx        acceso de demostración para gestión
   login/login-form.tsx  formulario cliente con validación
   catalog/page.tsx      catálogo público con búsqueda, filtros y papelera
-  signals/[id]/page.tsx ficha pública (placeholder)
+  signals/[id]/page.tsx ficha pública con metadatos y canales
   admin/page.tsx        gestión restringida al Administrador
   forbidden.tsx         UI del error 403
   not-found.tsx         página 404

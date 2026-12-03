@@ -10,22 +10,22 @@ export const FORBIDDEN_HTML = `<!doctype html>
     <title>Acceso denegado | BioSignal</title>
     <style>
       :root { color-scheme: light; }
-      body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; color: #14201f; background: #fff; }
+      body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; color: #1f2933; background: #fff; }
       main { max-width: 42rem; margin: 0 auto; padding: 4rem 1.25rem; }
-      p.eyebrow { color: #0b5c56; font-size: .875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+      p.eyebrow { color: #173a5a; font-size: .875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
       h1 { font-size: 2rem; margin: .75rem 0; }
-      p { color: #4b5f5b; line-height: 1.6; }
+      p { color: #5c6773; line-height: 1.6; }
       nav { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
-      a { border-radius: .5rem; padding: .5rem 1rem; font-weight: 600; text-decoration: none; }
-      a.primary { background: #0f766e; color: #fff; }
-      a.secondary { border: 1px solid #d4e0dd; color: #0b5c56; }
+      a { border-radius: .375rem; padding: .5rem 1rem; font-weight: 600; text-decoration: none; }
+      a.primary { background: #1f4e79; color: #fff; }
+      a.secondary { border: 1px solid #d8dee6; color: #173a5a; }
     </style>
   </head>
   <body>
     <main>
       <p class="eyebrow">Error 403</p>
       <h1>Acceso denegado</h1>
-      <p>Tu perfil no tiene permisos para ver esta sección. Cerrá sesión e ingresá con el usuario Administrador de demostración para realizar tareas de gestión.</p>
+      <p>El perfil actual no tiene permisos para ver esta sección. Cierre sesión e ingrese con el usuario Administrador de demostración para realizar tareas de gestión.</p>
       <nav aria-label="Accesos">
         <a class="primary" href="/catalog">Ir al catálogo</a>
         <a class="secondary" href="/">Volver al inicio</a>

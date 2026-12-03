@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { classifyRoute, isProtectedRoute } from "@/lib/auth-routes";
+import { readCatalog } from "@/lib/catalog";
 import { FORBIDDEN_HTML } from "@/lib/forbidden-html";
+import { NOT_FOUND_HTML } from "@/lib/not-found-html";
 import {
   createSessionToken,
   getExpiredSession,
@@ -20,7 +22,7 @@ function isPrefetch(request: NextRequest): boolean {
   );
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const now = Date.now();
   const rawToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
@@ -49,6 +51,44 @@ export function proxy(request: NextRequest) {
     const response = redirectTo("/login?expired=1");
     response.cookies.delete(SESSION_COOKIE_NAME);
     return response;
+  }
+
+  // La ficha es pública, pero una señal inexistente o dada de baja debe
+  // responder 404 antes de que empiece el streaming de la página.
+  if (pathname.startsWith("/signals/")) {
+    const rawId = pathname.slice("/signals/".length).split("/")[0] ?? "";
+    let id = "";
+    try {
+      id = decodeURIComponent(rawId);
+    } catch {
+      id = "";
+    }
+
+    if (!id) {
+      return new NextResponse(NOT_FOUND_HTML, {
+        status: 404,
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store",
+        },
+      });
+    }
+
+    try {
+      const records = await readCatalog();
+      const record = records.find((item) => item.id === id);
+      if (!record || (record.status === "deleted" && session?.role !== "admin")) {
+        return new NextResponse(NOT_FOUND_HTML, {
+          status: 404,
+          headers: {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-store",
+          },
+        });
+      }
+    } catch {
+      // Si el catálogo no se puede leer, la página muestra su estado de error.
+    }
   }
 
   if (session && pathname === "/login") {
