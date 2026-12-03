@@ -123,6 +123,12 @@ Con Cache Components, `notFound()` dentro de la página conserva el estado `200`
 del shell inicial. Para devolver un `404` real en señales inexistentes o dadas
 de baja, la comprobación se hace en `proxy.ts` antes del streaming.
 
+### Limitación conocida
+
+- El enlace de descarga se muestra solo con sesión, pero los archivos EDF viven
+  en `public/edf/` y todavía se pueden pedir por URL directa. La restricción
+  efectiva, la verificación de hash y la auditoría corresponden a la issue #11.
+
 ## Próximas verificaciones
 
 Las secciones de las issues #3, #7, #8, #9, #10, #11, #12, #13 y #14
