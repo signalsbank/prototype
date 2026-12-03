@@ -25,7 +25,8 @@ npm run build     # build de producción
 npm start         # sirve el build de producción
 npm run lint      # ESLint
 npm run typecheck # comprobación de tipos con TypeScript
-npm run seed      # generador del dataset sintético (placeholder, ver issue #2)
+npm run seed      # genera el dataset sintético y actualiza el catálogo
+npm run seed:verify # verifica el dataset generado
 ```
 
 ## Stack
@@ -47,13 +48,17 @@ app/                    rutas, layouts, estilos y páginas
   error.tsx             manejo básico de errores
 components/             UI compartida (navegación, placeholders)
 lib/                    lógica de negocio (ver lib/README.md)
-  edf/                  parser EDF/EDF+
+  catalog.ts            esquema SignalRecord y acceso a data/catalog.json
+  edf/writer.ts         escritor EDF mínimo
+  edf/                  parser EDF/EDF+ (issue #3)
 data/
   catalog.json          metadatos de las señales
   audit.log.json        registro de auditoría local
 public/edf/             archivos EDF sanitizados, servidos en local
 scripts/
   seed.ts               generador del dataset sintético
+  synthetic-signals.ts  generadores determinísticos ECG/EEG
+  verify-dataset.ts     verificación del dataset generado
 ```
 
 ## Arquitectura del prototipo
@@ -65,6 +70,28 @@ desde `public/edf/`.
 
 La fuente de verdad del alcance es el repositorio documental de BioSignal, en
 particular `AGENTS.md` y `content/contexto-del-proyecto.md`.
+
+## Dataset sintético
+
+`npm run seed` genera **30 archivos EDF** en `public/edf/` y actualiza
+`data/catalog.json`:
+
+| Tipo | Cantidad | Canales | Frecuencia | Duración |
+| :--- | -------: | :------ | ---------: | :------- |
+| ECG | 15 | 3, 6 y 12 derivaciones | 250 Hz | 10 s |
+| EEG | 15 | 8, 19, 21 y 32 canales | 256 Hz | 20, 25 y 30 s |
+
+Hay al menos tres patologías y tres grupos etarios distintos por tipo. Los
+equipos y las identidades son sintéticos: las cabeceras usan `X` como
+identificación del paciente y las notas aclaran la ausencia de datos
+personales. Los archivos se versionan para que el prototipo funcione sin
+ejecutar el seed.
+
+El seed es **determinístico y repetible**: produce los mismos bytes y hashes en
+cada ejecución, reemplaza solo las entradas correspondientes al dataset y
+preserva otros registros que se hubieran agregado al catálogo. `npm run
+seed:verify` comprueba el resultado (cantidades, hashes, cabeceras EDF y
+ausencia de datos personales).
 
 ## Límites explícitos
 
@@ -84,8 +111,8 @@ particular `AGENTS.md` y `content/contexto-del-proyecto.md`.
 
 | Issue | Alcance |
 | :---- | :------ |
-| #1 | Scaffold Next.js local-only y estructura base (este estado) |
-| #2 | Esquema de catálogo y generador de dataset EDF sintético |
+| #1 | Scaffold Next.js local-only y estructura base (completada) |
+| #2 | Esquema de catálogo y generador de dataset EDF sintético (completada) |
 | #3 | Parser EDF/EDF+ |
 | #4 | Login, roles y sesión de demostración |
 | #5 a #13 | Catálogo, ficha, visualizador, ingesta, administración, descarga, demo y UI |

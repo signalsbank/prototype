@@ -12,7 +12,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "seed:verify": "tsx scripts/verify-dataset.ts"
   },
   "dependencies": {
     "next": "16.5.0",

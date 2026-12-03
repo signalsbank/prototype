@@ -1,14 +1,16 @@
-# `lib/` — módulos previstos
+# `lib/` — módulos del prototipo
 
-Esta carpeta concentra la lógica del prototipo. En la issue #1 solo se crea la
-estructura; las implementaciones llegan con las issues siguientes:
+Esta carpeta concentra la lógica del prototipo. Todo el estado vive en archivos
+del repositorio y las escrituras se hacen con Server Actions sobre el filesystem
+local, sin dependencias externas.
 
-| Módulo          | Responsabilidad prevista                                   | Issue |
-| :-------------- | :--------------------------------------------------------- | :---- |
-| `lib/edf/`      | Parser EDF/EDF+ (cabecera, señales y anotaciones TAL)      | #3    |
-| `lib/catalog.ts`| Lectura y escritura de `data/catalog.json`                 | #2, #5, #6, #10 |
-| `lib/auth.ts`   | Sesión de demostración y RBAC Admin/Consultor              | #4    |
-| `lib/audit.ts`  | Registro local de eventos en `data/audit.log.json`         | #10, #11 |
+| Módulo           | Responsabilidad                                                  | Estado / Issue |
+| :--------------- | :--------------------------------------------------------------- | :------------- |
+| `catalog.ts`     | Tipo `SignalRecord` y lectura/escritura de `data/catalog.json`   | Implementado en #2; usado en #5, #6, #10 |
+| `edf/writer.ts`  | Escritor EDF mínimo, sin dependencias                            | Implementado en #2; reutilizable en #9 y #11 |
+| `edf/parser.ts`  | Parser EDF/EDF+ (cabecera, señales y anotaciones TAL)            | Issue #3 |
+| `auth.ts`        | Sesión de demostración y RBAC Admin/Consultor                    | Issue #4 |
+| `audit.ts`       | Registro local de eventos en `data/audit.log.json`               | Issues #10 y #11 |
 
-No se agrega ninguna dependencia externa para estos módulos: el estado vive en
-archivos del repositorio y las escrituras se hacen con Server Actions.
+Los scripts de generación y verificación del dataset están en `scripts/` e
+importan estos módulos por rutas relativas para poder ejecutarse con `tsx`.
