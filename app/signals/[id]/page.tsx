@@ -8,6 +8,7 @@ import { getSession } from "@/lib/auth";
 import { readCatalog, type SignalRecord } from "@/lib/catalog";
 import { parseEdfHeader } from "@/lib/edf/parser";
 import type { EdfSignalHeader } from "@/lib/edf/parser";
+import { SignalViewer } from "@/components/signal-viewer";
 
 export const instant = false;
 
@@ -400,9 +401,13 @@ export default async function SignalPage({ params }: SignalPageProps) {
           Visualizador
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted">
-          El visualizador interactivo de esta señal se implementará en la issue
-          #7. El archivo EDF ya está disponible para su lectura.
+          Render multicanal con un eje temporal común. La navegación por
+          ventanas y el análisis interactivo se completan en la issue #8.
         </p>
+        <SignalViewer
+          src={`/edf/${record.filename}`}
+          title={record.displayName}
+        />
       </section>
     </div>
   );

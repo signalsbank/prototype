@@ -129,7 +129,44 @@ de baja, la comprobación se hace en `proxy.ts` antes del streaming.
   en `public/edf/` y todavía se pueden pedir por URL directa. La restricción
   efectiva, la verificación de hash y la auditoría corresponden a la issue #11.
 
+## Issue #7 — Visualizador base
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa; el componente cliente se incluye en `/signals/[id]` |
+
+### Matriz de aceptación
+
+| Criterio | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Visor público | `GET /signals/ecg-03` sin sesión y ejecución del cliente en Chromium | **Pasa:** el canvas se dibuja con 12 canales |
+| ECG de 12 derivaciones | Conteo de canales y dimensiones del canvas | **Pasa:** 12 canales; canvas de 680 × 800 px CSS |
+| EEG de 19 canales | `GET /signals/eeg-02` y conteo de canales | **Pasa:** 19 canales; canvas de 680 × 1248 px CSS |
+| Eje temporal común | Navegación por ventanas y lectura del `aria-label` | **Pasa:** ventana 0–5 s; «Ventana siguiente» pasa a 5–10 s; ventana de 10 s pasa a 5–15 s |
+| Redimensionado | Comparación de canvas CSS y `devicePixelRatio` en escritorio y móvil | **Pasa:** 680 px CSS en escritorio; 291 px CSS y canvas de 582 px con DPR 2 en móvil |
+| Móvil | Viewport de 375 px | **Pasa:** 2 de 12 canales por defecto; `scrollWidth` = 375 px, sin desborde horizontal |
+| Sin errores de hidratación | Captura de `Log`, excepciones y consola de Chromium durante 4 s | **Pasa:** sin eventos de error |
+| Rendimiento | 1,1 s de cambios continuos de ventana con 19 canales | **Pasa:** 67 cuadros, 60 FPS medidos |
+| Archivo inválido | Se reemplazó temporalmente `ecg-01.edf` por bytes inválidos | **Pasa:** «Cabecera EDF truncada…» y botón «Reintentar»; la página no se rompe |
+| Archivo faltante | Registro temporal con `filename` inexistente | **Pasa:** «No se pudo descargar el archivo EDF (HTTP 404)» y botón «Reintentar» |
+| Restauración de datos | Se restauró `catalog.json` y `ecg-01.edf` verificando el SHA-256 | **Pasa:** 30 registros y hash coincidente |
+
+### Notas técnicas
+
+- El EDF se obtiene desde `/edf/<archivo>` y se parsea en el navegador con
+  `parseEdf`.
+- El dibujo se agenda con `requestAnimationFrame` y se adapta al ancho del
+  contenedor con `ResizeObserver`.
+- En móvil se muestran 2 canales por defecto y en escritorio hasta 32; el
+  selector de canales queda para la issue #8.
+- La validación de rendimiento se hizo con Chromium headless y cambios
+  continuos en el control de inicio de ventana.
+
 ## Próximas verificaciones
 
-Las secciones de las issues #3, #7, #8, #9, #10, #11, #12, #13 y #14
+Las secciones de las issues #3, #8, #9, #10, #11, #12, #13 y #14
 se completarán a medida que se implementen y verifiquen esos flujos.
