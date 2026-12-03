@@ -86,7 +86,7 @@ app/                    rutas, layouts, estilos y páginas
   actions/auth.ts       Server Actions de login y logout
   login/page.tsx        acceso de demostración para gestión
   login/login-form.tsx  formulario cliente con validación
-  catalog/page.tsx      catálogo público (placeholder)
+  catalog/page.tsx      catálogo público con búsqueda, filtros y papelera
   signals/[id]/page.tsx ficha pública (placeholder)
   admin/page.tsx        gestión restringida al Administrador
   forbidden.tsx         UI del error 403

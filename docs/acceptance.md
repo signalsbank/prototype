@@ -54,7 +54,41 @@ resultado.
   `AUTH_SESSION_SECRET` fuera de localhost.
 - La autenticación no es productiva y no debe presentarse como segura.
 
+## Issue #5 — Catálogo público
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa; `/catalog` se genera como ruta parcialmente prerenderizada |
+
+### Matriz de aceptación
+
+| Criterio | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Catálogo público | `GET /catalog` sin cookie | **Pasa:** responde `200` y muestra «Catálogo público» |
+| Listado completo | Contar tarjetas del HTML renderizado | **Pasa:** 30 tarjetas (`data-signal-id`), 15 ECG y 15 EEG |
+| Búsqueda | `GET /catalog?q=fibrilacion` | **Pasa:** 2 resultados; la búsqueda ignora acentos y mayúsculas |
+| Filtro por tipo | `GET /catalog?type=EEG` | **Pasa:** 15 resultados |
+| Filtros combinados | `GET /catalog?type=ECG&ageGroup=Pediatría` | **Pasa:** 4 resultados |
+| Filtro por patología | `GET /catalog?pathology=Descarga%20epileptiforme` | **Pasa:** 4 resultados |
+| Orden | `sort=recent`, `sort=oldest` y `sort=name` | **Pasa:** el primero es `eeg-15`, `ecg-01` y `ecg-06` respectivamente |
+| Estado vacío | `GET /catalog?q=zzzz` | **Pasa:** muestra «Sin resultados» y el enlace para limpiar filtros |
+| Enlaces de cada resultado | Inspección del HTML | **Pasa:** cada tarjeta enlaza a `/signals/[id]` y a `/signals/[id]#visor` |
+| Lectura sin JavaScript | El HTML de `GET /catalog` ya contiene las tarjetas y los filtros | **Pasa:** la lectura inicial es Server Component |
+| Papelera solo para Administrador | Se marcó temporalmente `ecg-15` como `deleted`; se consultó con y sin sesión de Administrador | **Pasa:** el público ve 29 tarjetas y ninguna de `ecg-15`; el Administrador ve la sección «Papelera» con `ecg-15` |
+| Restauración de datos | Se restauró `data/catalog.json` después de la prueba | **Pasa:** el catálogo vuelve a tener 30 registros activos |
+
+### Estados implementados
+
+- `app/catalog/loading.tsx`: esqueleto de carga.
+- `app/catalog/error.tsx`: mensaje de error y reintento.
+- Estado vacío dentro de la página cuando los filtros no devuelven resultados.
+- Papelera en una sección separada, visible solo para el Administrador.
+
 ## Próximas verificaciones
 
-Las secciones de las issues #3, #5, #6, #7, #8, #9, #10, #11, #12, #13 y #14
+Las secciones de las issues #3, #6, #7, #8, #9, #10, #11, #12, #13 y #14
 se completarán a medida que se implementen y verifiquen esos flujos.

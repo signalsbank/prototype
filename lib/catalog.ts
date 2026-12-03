@@ -75,7 +75,7 @@ export async function readCatalog(
 ): Promise<SignalRecord[]> {
   let content: string;
   try {
-    content = await readFile(filePath, "utf8");
+    content = await readFile(/* turbopackIgnore: true */ filePath, "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
