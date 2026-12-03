@@ -1,0 +1,14 @@
+[
+  {
+    "username": "admin",
+    "displayName": "Administrador de demostración",
+    "role": "admin",
+    "passwordHash": "scrypt$16384$8$1$UTmogtopD5Br5ByQQ56BgA==$rlM9WfYEiUphYQXx2IIzmdLjquU+BVmB7gi9AlaGZeeyZWipCcXcznAGUYZuugzlngAKXR7gwZOh0WP89/s7Iw=="
+  },
+  {
+    "username": "consultor",
+    "displayName": "Consultor de demostración",
+    "role": "consultor",
+    "passwordHash": "scrypt$16384$8$1$oL9mPJf/Xkep1zw3worYzw==$Am9tPY6js7u6WrLnKjPARG8GqOPdecba+rvDNPWd1804E7ovN/eUvOkpRKwoWrO0w/VMMX37+5Oj1iGAyZ8mkQ=="
+  }
+]

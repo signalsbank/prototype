@@ -1,0 +1,12 @@
+{
+  "admin": {
+    "failedAttempts": 0,
+    "lockedUntil": null,
+    "lastFailedAt": null
+  },
+  "consultor": {
+    "failedAttempts": 0,
+    "lockedUntil": null,
+    "lastFailedAt": null
+  }
+}

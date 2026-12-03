@@ -1,0 +1,60 @@
+# Aceptación manual — BioSignal
+
+Registro de verificación manual del prototipo. **No se ejecutan pruebas
+automatizadas:** cada flujo se comprueba a mano y se deja constancia del
+resultado.
+
+- **Fecha de la verificación:** 2026-12-03
+- **Entorno:** Linux local, Node.js 24, Next.js 16.5.0
+- **Build:** producción (`npm run build` + `npm start`)
+
+## Issue #4 — Acceso, roles y sesión
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa; rutas `/`, `/catalog`, `/signals/[id]`, `/login` y `/admin` generadas |
+
+### Matriz de aceptación
+
+| Criterio | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Consulta pública sin sesión | `GET /`, `/catalog` y `/signals/ecg-01` sin cookie | **Pasa:** las tres responden `200` |
+| Visitante sin acceso a administración | `GET /admin` sin cookie | **Pasa:** `307` a `/login?next=%2Fadmin` |
+| Ingreso del Consultor | Formulario de login con `consultor` / `Consultor123!`; luego `GET /catalog` y `GET /admin` | **Pasa:** login `303` a `/catalog`; catálogo `200`; `/admin` responde `403` con la vista «Acceso denegado» |
+| Ingreso del Administrador | Formulario de login con `admin` / `Admin123!`; `GET /admin` | **Pasa:** login `303` a `/catalog`; `/admin` responde `200` y muestra «Área restringida» y «Administración» |
+| Expiración del Administrador | Servidor con `AUTH_ADMIN_TIMEOUT_MINUTES=0.02`; login, espera de 2 s y `GET /admin` | **Pasa:** redirige `307` a `/login?expired=1` y elimina la cookie |
+| Bloqueo por intentos fallidos | Cinco intentos incorrectos con `consultor`; luego intento con contraseña correcta | **Pasa:** el quinto intento muestra «Cuenta bloqueada temporalmente por intentos fallidos. Reintente en 15 minutos.»; el intento posterior con contraseña correcta sigue bloqueado |
+| Cierre de sesión | Login como Administrador y envío del formulario «Cerrar sesión» | **Pasa:** responde `303` a `/`; `Set-Cookie` vacía la sesión; `GET /admin` vuelve a redirigir al login |
+| Cookie de sesión | Inspección de `Set-Cookie` y de `getSessionCookieOptions()` | **Pasa:** `HttpOnly`, `SameSite=Lax`, `Path=/`; `Secure` desactivado por defecto |
+| Cookie manipulada | Modificación de la firma de la cookie y `GET /admin` | **Pasa:** `307` a `/login?next=%2Fadmin`; la sesión no se acepta |
+| Sin registro ni recuperación | `GET /register`, `/forgot-password` y `/reset-password` | **Pasa:** las tres responden `404` |
+| Auditoría | Revisión de `data/audit.log.json` durante los intentos | **Pasa:** se registran `auth.login`, `auth.lock` y `auth.logout` con usuario, resultado y detalle |
+
+### Evidencia adicional
+
+- El login devuelve `303 See Other` con `Location: /catalog` y una cookie
+  `biosignal_session` firmada.
+- El acceso de un Consultor a `/admin` devuelve `403` con el HTML de
+  «Acceso denegado».
+- El token de Administrador inactivo se distingue de una cookie inválida: la
+  firma se verifica y se redirige a `/login?expired=1`.
+- El estado de intentos y el registro de auditoría se restauraron a su estado
+  inicial después de las pruebas para no dejar bloqueos ni eventos de prueba.
+
+### Limitaciones aceptadas
+
+- El estado de bloqueo vive en `data/auth-state.json` y es de una sola
+  instancia.
+- No hay rate limiting por IP ni revocación server-side de sesiones.
+- El secreto HMAC por defecto es de demostración; debe reemplazarse con
+  `AUTH_SESSION_SECRET` fuera de localhost.
+- La autenticación no es productiva y no debe presentarse como segura.
+
+## Próximas verificaciones
+
+Las secciones de las issues #3, #5, #6, #7, #8, #9, #10, #11, #12, #13 y #14
+se completarán a medida que se implementen y verifiquen esos flujos.

@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "actor": "admin",
+    "action": "auth.login",
+    "target": "session",
+    "result": "failure",
+    "detail": "intentos restantes: 4",
+    "at": "2026-12-03T18:34:30.792Z"
+  },
+  {
+    "actor": "admin",
+    "action": "auth.login",
+    "target": "session",
+    "result": "failure",
+    "detail": "intentos restantes: 3",
+    "at": "2026-12-03T18:34:37.075Z"
+  },
+  {
+    "actor": "admin",
+    "action": "auth.login",
+    "target": "session",
+    "result": "success",
+    "detail": "rol admin",
+    "at": "2026-12-03T18:35:57.430Z"
+  },
+  {
+    "actor": "admin",
+    "action": "auth.logout",
+    "target": "session",
+    "result": "success",
+    "detail": "rol admin",
+    "at": "2026-12-03T18:36:02.372Z"
+  },
+  {
+    "actor": "consultor",
+    "action": "auth.login",
+    "target": "session",
+    "result": "success",
+    "detail": "rol consultor",
+    "at": "2026-12-03T18:36:13.898Z"
+  }
+]

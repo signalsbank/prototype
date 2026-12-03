@@ -14,29 +14,16 @@
 }
 
 :root {
+  /* Modo claro único: el prototipo no define una variante oscura. */
   color-scheme: light;
-  --brand: #0f766e;
-  --brand-dark: #0b5c56;
-  --brand-soft: #d9f2ee;
+  --brand: #1f4e79;
+  --brand-dark: #173a5a;
+  --brand-soft: #e9eff6;
   --surface: #ffffff;
-  --surface-alt: #f4f7f6;
-  --ink: #14201f;
-  --muted: #4b5f5b;
-  --line: #d4e0dd;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --brand: #5eead4;
-    --brand-dark: #99f6e4;
-    --brand-soft: #134e4a;
-    --surface: #0c1514;
-    --surface-alt: #12201e;
-    --ink: #e6f2f0;
-    --muted: #a7bdb8;
-    --line: #2a403c;
-  }
+  --surface-alt: #f6f7f9;
+  --ink: #1f2933;
+  --muted: #5c6773;
+  --line: #d8dee6;
 }
 
 @layer base {

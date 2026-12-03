@@ -9,8 +9,20 @@ local, sin dependencias externas.
 | `catalog.ts`     | Tipo `SignalRecord` y lectura/escritura de `data/catalog.json`   | Implementado en #2; usado en #5, #6, #10 |
 | `edf/writer.ts`  | Escritor EDF mínimo, sin dependencias                            | Implementado en #2; reutilizable en #9 y #11 |
 | `edf/parser.ts`  | Parser EDF/EDF+ (cabecera, señales y anotaciones TAL)            | Implementado en #3; ver `edf/README.md` |
-| `auth.ts`        | Sesión de demostración y RBAC Admin/Consultor                    | Issue #4 |
-| `audit.ts`       | Registro local de eventos en `data/audit.log.json`               | Issues #10 y #11 |
+| `auth.ts`        | DAL de sesión, login/logout y RBAC Admin/Consultor               | Implementado en #4 |
+| `auth-token.ts`  | Payload y firma HMAC de la cookie de sesión                      | Implementado en #4 |
+| `auth-store.ts`  | Usuarios `scrypt` y estado de intentos/bloqueo                   | Implementado en #4 |
+| `auth-routes.ts` | Política de rutas públicas y solo Admin                          | Implementado en #4 |
+| `audit.ts`       | Registro local de eventos en `data/audit.log.json`               | Implementado en #4; ampliado en #10 y #11 |
 
 Los scripts de generación y verificación del dataset están en `scripts/` e
 importan estos módulos por rutas relativas para poder ejecutarse con `tsx`.
+`scripts/hash-password.ts` genera los hashes de `data/auth-users.json`.
+
+La consulta de señales (`/catalog`, `/signals/[id]`) es pública y no exige
+sesión. La protección de rutas se centraliza en `proxy.ts` en la raíz (Next.js
+16 usa `proxy` en lugar de `middleware`). El proxy hace una comprobación
+optimista de la cookie; la autorización real de las rutas `/admin/**` está en
+`requireAdmin` y en cada Server Action. Las rutas con `instant = false` pueden
+bloquear en servidor para devolver estados 403 correctos con Cache Components
+activo.

@@ -10,7 +10,7 @@ export default function NotFound() {
         Página no encontrada
       </h1>
       <p className="mt-4 text-muted">
-        La ruta que buscás no existe en este prototipo.
+        La ruta solicitada no existe en este prototipo.
       </p>
       <Link
         href="/"

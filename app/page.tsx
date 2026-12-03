@@ -3,18 +3,18 @@ import Link from "next/link";
 const accesos = [
   {
     href: "/catalog",
-    etiqueta: "Catálogo",
+    etiqueta: "Consulta pública",
     titulo: "Catálogo de señales",
     descripcion:
-      "Explorá los registros EDF/EDF+ disponibles, sus metadatos académicos y canales.",
+      "Explore los registros EDF/EDF+ disponibles, sus metadatos académicos y canales. No requiere iniciar sesión.",
     cta: "Ver catálogo",
   },
   {
     href: "/login",
-    etiqueta: "Acceso",
-    titulo: "Acceso al prototipo",
+    etiqueta: "Gestión",
+    titulo: "Acceso administrativo",
     descripcion:
-      "Ingresá como Administrador o Consultor para acceder a las áreas restringidas.",
+      "Ingrese como Administrador o Consultor para acceder a las tareas de gestión del prototipo.",
     cta: "Ir al acceso",
   },
 ] as const;
@@ -50,7 +50,7 @@ export default function Home() {
             <Link
               key={acceso.href}
               href={acceso.href}
-              className="group flex flex-col rounded-2xl border border-line bg-surface-alt p-6 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md"
+              className="group flex flex-col rounded-lg border border-line bg-surface p-6 transition-colors hover:border-brand"
             >
               <span className="text-xs font-semibold uppercase tracking-wider text-brand-dark">
                 {acceso.etiqueta}
@@ -71,7 +71,7 @@ export default function Home() {
 
       <section
         aria-labelledby="limites"
-        className="mt-16 rounded-2xl border border-line p-6"
+        className="mt-16 rounded-lg border border-line p-6"
       >
         <h2 id="limites" className="text-lg font-semibold">
           Límites del prototipo

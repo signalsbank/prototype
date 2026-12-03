@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { SessionNav } from "./session-nav";
 
 const navItems = [
   { href: "/", label: "Inicio" },
   { href: "/catalog", label: "Catálogo" },
-  { href: "/login", label: "Acceso" },
 ] as const;
 
 export function SiteHeader() {
@@ -48,6 +49,11 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Suspense fallback={<span className="block h-9 w-24" aria-hidden="true" />}>
+                <SessionNav />
+              </Suspense>
+            </li>
           </ul>
         </nav>
       </div>

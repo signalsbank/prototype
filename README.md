@@ -14,7 +14,8 @@ exportación de señales EDF/EDF+ sin depender de servicios externos.
 - npm **≥ 10**
 
 No se necesitan variables de entorno, base de datos, Docker ni acceso a redes
-externas.
+externas. Para el acceso hay variables opcionales de demostración (ver
+[Acceso de demostración](#acceso-de-demostración)).
 
 ## Comandos
 
@@ -25,10 +26,42 @@ npm run build     # build de producción
 npm start         # sirve el build de producción
 npm run lint      # ESLint
 npm run typecheck # comprobación de tipos con TypeScript
-npm test          # pruebas unitarias (parser EDF/EDF+)
 npm run seed      # genera el dataset sintético y actualiza el catálogo
 npm run seed:verify # verifica el dataset generado
+npm run auth:hash -- 'contraseña' # genera un hash scrypt para auth-users.json
 ```
+
+## Acceso de demostración
+
+La **consulta de señales es pública**: la home, el catálogo y las fichas
+(`/`, `/demo`, `/catalog`, `/signals/[id]`) se pueden visitar sin iniciar
+sesión. El login queda reservado para las tareas de gestión y el prototipo
+tiene exactamente dos perfiles: **Administrador** y **Consultor**. No hay
+registro público ni recuperación de contraseña.
+
+| Usuario | Rol | Contraseña demo | Acceso |
+| :--- | :--- | :--- | :--- |
+| `admin` | Administrador | `Admin123!` | Consulta pública y `/admin/**` |
+| `consultor` | Consultor | `Consultor123!` | Consulta pública; sin acceso a `/admin/**` |
+
+Las contraseñas no están en texto plano en el código: `data/auth-users.json`
+guarda hashes `scrypt` con sal aleatoria. Las credenciales de arriba son
+explícitamente de demostración y están documentadas para poder probar el flujo.
+
+La sesión vive en una cookie `httpOnly` firmada con HMAC. El Administrador
+cierra sesión por inactividad a los 30 minutos; al quinto intento fallido
+consecutivo la cuenta se bloquea temporalmente y el evento se registra en
+`data/audit.log.json`. El estado de intentos se guarda en `data/auth-state.json`.
+Cerrar sesión elimina la cookie y vuelve a la home pública.
+
+Variables opcionales:
+
+| Variable | Valor por defecto | Uso |
+| :--- | :--- | :--- |
+| `AUTH_SESSION_SECRET` | secreto demo interno | Secreto HMAC; definir uno propio fuera de localhost. |
+| `AUTH_ADMIN_TIMEOUT_MINUTES` | `30` | Inactividad del Administrador (admite decimales para la demo). |
+| `AUTH_LOCK_MINUTES` | `15` | Duración del bloqueo por intentos fallidos. |
+| `AUTH_COOKIE_SECURE` | `0` | Poner `1` sólo si se sirve por HTTPS. |
 
 ## Stack
 
@@ -37,29 +70,53 @@ npm run seed:verify # verifica el dataset generado
 - **Server Components** para lecturas y **Server Actions** para escrituras
 - Sin ORM, base de datos, backend separado ni llamadas a APIs de terceros
 
+## Diseño
+
+La interfaz es simple y formal, con **modo claro como única variante**. La
+paleta, la tipografía, los componentes y el tratamiento del contenido están
+definidos en [`docs/guia-de-diseno.md`](docs/guia-de-diseno.md).
+
 ## Estructura
 
 ```
+proxy.ts                protección de rutas y renovación de sesión admin
 app/                    rutas, layouts, estilos y páginas
   layout.tsx            layout raíz: navegación, encabezado y pie
-  page.tsx              home
-  catalog/page.tsx      catálogo (placeholder)
-  login/page.tsx        acceso (placeholder)
+  page.tsx              home pública
+  actions/auth.ts       Server Actions de login y logout
+  login/page.tsx        acceso de demostración para gestión
+  login/login-form.tsx  formulario cliente con validación
+  catalog/page.tsx      catálogo público (placeholder)
+  signals/[id]/page.tsx ficha pública (placeholder)
+  admin/page.tsx        gestión restringida al Administrador
+  forbidden.tsx         UI del error 403
   not-found.tsx         página 404
   error.tsx             manejo básico de errores
 components/             UI compartida (navegación, placeholders)
+  session-nav.tsx       sesión, enlace admin y logout en el encabezado
 lib/                    lógica de negocio (ver lib/README.md)
   catalog.ts            esquema SignalRecord y acceso a data/catalog.json
+  auth.ts               DAL de sesión, RBAC y autenticación
+  auth-token.ts         payload y firma HMAC de la sesión
+  auth-store.ts         usuarios, hash scrypt y estado de bloqueo
+  auth-routes.ts        política de rutas públicas y solo Admin
+  audit.ts              registro local de eventos
   edf/writer.ts         escritor EDF mínimo
   edf/                  parser EDF/EDF+ (issue #3, documentado en lib/edf/README.md)
 data/
   catalog.json          metadatos de las señales
+  auth-users.json       usuarios demo con hash scrypt
+  auth-state.json       intentos fallidos y bloqueos
   audit.log.json        registro de auditoría local
+docs/
+  guia-de-diseno.md     guía visual simple y formal, en modo claro
+  acceptance.md         registro de verificación manual y límites
 public/edf/             archivos EDF sanitizados, servidos en local
 scripts/
   seed.ts               generador del dataset sintético
   synthetic-signals.ts  generadores determinísticos ECG/EEG
   verify-dataset.ts     verificación del dataset generado
+  hash-password.ts      generador de hashes para auth-users.json
 ```
 
 ## Arquitectura del prototipo
@@ -67,7 +124,8 @@ scripts/
 Todo el estado vive en archivos del repositorio. Las lecturas se hacen desde
 Server Components leyendo `data/`, y las escrituras se harán mediante Server
 Actions sobre el filesystem local. Las señales se sirven como archivos estáticos
-desde `public/edf/`.
+desde `public/edf/`. La consulta del catálogo y las fichas es pública; solo las
+rutas `/admin/**` requieren una sesión de Administrador.
 
 La fuente de verdad del alcance es el repositorio documental de BioSignal, en
 particular `AGENTS.md` y `content/contexto-del-proyecto.md`.
@@ -98,11 +156,19 @@ ausencia de datos personales).
 
 - **Sin base de datos:** metadatos en `data/catalog.json`.
 - **Sin backend ni API separada:** solo Next.js.
+- **Sin pruebas automatizadas:** al ser un prototipo, la verificación es manual
+  y se apoya en `npm run seed:verify` para el dataset.
 - **Sin servicios externos:** ni fuentes remotas, ni APIs de terceros, ni
   despliegue productivo.
 - **Sin TLS, sin Docker y sin CI/CD.**
 - **Datos sintéticos o anonimizados:** nunca datos personales reales.
-- **Autenticación de demostración:** no es un sistema seguro de producción.
+- **Autenticación de demostración:** no es un sistema seguro de producción; el
+  secreto HMAC por defecto es público y debe reemplazarse con
+  `AUTH_SESSION_SECRET` si se prueba fuera de localhost.
+- **Sesión sin revocación server-side:** cerrar sesión borra la cookie, pero un
+  token copiado seguiría siendo válido hasta su expiración.
+- **Bloqueo local:** el estado de intentos vive en un archivo y no es
+  multi-instancia; no hay rate limiting por IP.
 - **Una sola instancia:** el filesystem local no es compartido ni escalable.
 - **Sin cumplimiento legal real:** la Ley 25.326 solo se demuestra en el flujo.
 - **Sin umbrales productivos:** no se garantizan 100 usuarios concurrentes,
@@ -115,6 +181,6 @@ ausencia de datos personales).
 | #1 | Scaffold Next.js local-only y estructura base (completada) |
 | #2 | Esquema de catálogo y generador de dataset EDF sintético (completada) |
 | #3 | Parser EDF/EDF+ (completada) |
-| #4 | Login, roles y sesión de demostración |
+| #4 | Login, roles y sesión de demostración; consulta pública (completada) |
 | #5 a #13 | Catálogo, ficha, visualizador, ingesta, administración, descarga, demo y UI |
 | #14 | QA del prototipo |

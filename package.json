@@ -12,9 +12,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
     "seed": "tsx scripts/seed.ts",
-    "seed:verify": "tsx scripts/verify-dataset.ts"
+    "seed:verify": "tsx scripts/verify-dataset.ts",
+    "auth:hash": "tsx scripts/hash-password.ts"
   },
   "dependencies": {
     "next": "16.5.0",

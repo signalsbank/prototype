@@ -23,7 +23,7 @@ export default function Error({
         No se pudo mostrar esta página
       </h1>
       <p className="mt-4 text-muted">
-        Ocurrió un problema al renderizar esta sección. Podés volver a intentar
+        Ocurrió un problema al renderizar esta sección. Puede volver a intentar
         o regresar al inicio.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
