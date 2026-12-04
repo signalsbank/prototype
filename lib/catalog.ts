@@ -22,6 +22,7 @@ export type SignalRecord = {
   status: SignalStatus;
   createdAt: string;
   updatedAt: string;
+  lastVerifiedAt?: string;
 };
 
 export const CATALOG_PATH = path.join(process.cwd(), "data", "catalog.json");
@@ -66,6 +67,12 @@ function isSignalRecord(value: unknown): value is SignalRecord {
   if (typeof record.sanitized !== "boolean") return false;
   if (!signalTypes.includes(record.signalType as string)) return false;
   if (!signalStatuses.includes(record.status as string)) return false;
+  if (
+    record.lastVerifiedAt !== undefined &&
+    (typeof record.lastVerifiedAt !== "string" || record.lastVerifiedAt === "")
+  ) {
+    return false;
+  }
 
   return true;
 }

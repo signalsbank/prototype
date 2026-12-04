@@ -28,11 +28,12 @@ const acciones = [
   },
   {
     titulo: "Descarga sanitizada",
-    descripcion: "Exportación del EDF con hash verificado y registro de auditoría.",
+    descripcion:
+      "Descarga desde la ficha con SHA-256 verificado y registro de auditoría.",
     issue: 11,
-    href: null,
-    cta: null,
-    disponible: false,
+    href: "/catalog",
+    cta: "Elegir señal",
+    disponible: true,
   },
 ] as const;
 
@@ -47,8 +48,8 @@ export default async function AdminPage() {
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Administración</h1>
       <p className="mt-3 leading-7 text-muted">
         Acceso permitido para <span className="font-semibold text-ink">{session.displayName}</span>{" "}
-        ({ROLE_LABELS[session.role]}). La carga y la curaduría de señales ya están
-        disponibles; la descarga sanitizada se habilita en el próximo incremento.
+        ({ROLE_LABELS[session.role]}). La carga, la curaduría y la descarga
+        verificada de señales ya están disponibles.
       </p>
 
       <ul className="mt-10 grid gap-4 sm:grid-cols-3">

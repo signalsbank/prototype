@@ -6,9 +6,10 @@ local, sin dependencias externas.
 
 | Módulo           | Responsabilidad                                                  | Estado / Issue |
 | :--------------- | :--------------------------------------------------------------- | :------------- |
-| `catalog.ts`     | Tipo `SignalRecord` y lectura/escritura de `data/catalog.json`   | Implementado en #2; usado en #5, #6, #9 y #10 |
+| `catalog.ts`     | Tipo `SignalRecord` y lectura/escritura de `data/catalog.json`   | Implementado en #2; usado en #5, #6, #9, #10 y #11 |
 | `signal-metadata.ts` | Validación compartida de los metadatos académicos            | Implementado en #10 |
 | `admin-signals.ts` | Edición, baja lógica y restauración con auditoría              | Implementado en #10 |
+| `download.ts`    | Verificación SHA-256 y preparación de descargas auditadas        | Implementado en #11 |
 | `ingest.ts`      | Validación, sanitización y alta de cargas EDF/EDF+               | Implementado en #9 |
 | `edf/writer.ts`  | Escritor EDF mínimo, sin dependencias                            | Implementado en #2; reutilizable en #11 |
 | `edf/parser.ts`  | Parser EDF/EDF+ (cabecera, señales y anotaciones TAL)            | Implementado en #3; ver `edf/README.md` |

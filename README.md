@@ -91,7 +91,8 @@ app/                    rutas, layouts, estilos y páginas
   login/login-form.tsx  formulario cliente con validación
   catalog/page.tsx      catálogo público con búsqueda, filtros y papelera
   signals/[id]/page.tsx ficha pública con metadatos y canales
-  files/[filename]/     entrega EDF desde public/edf en tiempo de ejecución
+  files/[filename]/     entrega EDF para el visor público
+  download/[id]/        descarga autenticada con verificación y auditoría
   admin/page.tsx        gestión restringida al Administrador
   admin/signals/        listado, papelera y edición de señales
   admin/upload/         formulario y pantalla de resultado de la ingesta
@@ -110,6 +111,7 @@ lib/                    lógica de negocio (ver lib/README.md)
   audit.ts              registro local de eventos
   signal-metadata.ts    validación compartida de metadatos académicos
   admin-signals.ts      edición, baja lógica y restauración de señales
+  download.ts           verificación SHA-256 y preparación de descargas
   ingest.ts             validación, sanitización y alta de una carga EDF/EDF+
   edf/writer.ts         escritor EDF mínimo
   edf/sanitizer.ts      sanitización de cabecera y anotaciones TAL
@@ -152,6 +154,13 @@ baja una señal de forma lógica y restaurarla desde la papelera. Las bajas no
 eliminan el EDF ni la entrada del catálogo: solo cambian el estado, de modo que
 la señal deja de aparecer en el catálogo público y en la ficha. Cada operación
 se registra en `data/audit.log.json`.
+
+La descarga de la ficha requiere sesión y se sirve por `/download/[id]`. Antes
+de entregar el archivo, la ruta vuelve a leer el EDF, calcula su SHA-256, lo
+compara con el hash del catálogo y bloquea la operación si no coincide o si la
+señal no está sanitizada. La fecha de la última verificación se guarda en el
+catálogo y la descarga queda auditada con usuario y resultado. El visor público
+usa `/files/[filename]`, que solo entrega archivos catalogados y sanitizados.
 
 La fuente de verdad del alcance es el repositorio documental de BioSignal, en
 particular `AGENTS.md` y `content/contexto-del-proyecto.md`.
@@ -213,5 +222,6 @@ ausencia de datos personales).
 | #5 a #8 | Catálogo, ficha y visualizador (completadas) |
 | #9 | Ingesta administrativa EDF/EDF+ con validación y sanitización (completada) |
 | #10 | Edición de metadatos, baja lógica, restauración y auditoría (completada) |
-| #11 a #13 | Descarga, demo y UI |
+| #11 | Descarga sanitizada con SHA-256 verificado y auditoría (completada) |
+| #12 a #13 | Demo pública y UI |
 | #14 | QA del prototipo |

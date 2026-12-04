@@ -306,11 +306,62 @@ de baja, la comprobación se hace en `proxy.ts` antes del streaming.
 
 ### Limitación aceptada
 
-- El archivo EDF de una señal dada de baja sigue accesible por URL directa en
-  `/files/[filename]`. La restricción de descarga, la verificación de hash y la
-  auditoría de exportación corresponden a la issue #11.
+- El visor público usa `/files/[filename]` para leer el EDF y dibujar la señal;
+  esa ruta no es la descarga oficial. La descarga verificada y auditada se
+  implementa en `/download/[id]` (issue #11).
+
+## Issue #11 — Descarga verificada
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa; se agrega `/download/[id]` como ruta dinámica |
+
+### Matriz de aceptación
+
+| Criterio | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Consulta pública sin descarga | `GET /signals/ecg-01` sin cookie y búsqueda del enlace de descarga | **Pasa:** la ficha responde `200`, no incluye `/download/ecg-01` y ofrece «Iniciar sesión para descargar» |
+| Descarga sin sesión | `GET /download/ecg-01` sin cookie | **Pasa:** responde `307` a `/login?next=...` y audita `download.edf` como `denied` |
+| Descarga con Consultor | `GET /download/ecg-01` con cookie de Consultor | **Pasa:** responde `200`, `application/octet-stream` y `Content-Disposition: attachment` |
+| Descarga con Administrador | `GET /download/ecg-01` con cookie de Administrador | **Pasa:** responde `200` y entrega el archivo completo |
+| Archivo legible por el parser | Parseo del EDF descargado | **Pasa:** `parseEdf()` lee 3 canales, 10 s de duración y `patientId = X` |
+| Integridad del archivo | Comparación del SHA-256 calculado con el hash del catálogo y con el archivo de `public/edf/` | **Pasa:** el hash coincide y los bytes son idénticos al EDF sanitizado |
+| Fecha de verificación | Revisión de `data/catalog.json` y de la ficha después de descargar | **Pasa:** se guarda `lastVerifiedAt` y la ficha muestra la fecha |
+| Hash incorrecto | Alteración temporal del hash del catálogo y descarga | **Pasa:** redirige a `?download=hash`, la ficha muestra el error y la descarga no se entrega |
+| Señal sin sanitizar | Marcado temporal `sanitized: false` | **Pasa:** redirige a `?download=unsafe` y audita el fallo |
+| Señal dada de baja | Marcado temporal `status: "deleted"` | **Pasa:** redirige a `?download=deleted` y audita el fallo |
+| Archivo ausente | Cambio temporal del nombre a un archivo inexistente | **Pasa:** redirige a `?download=missing` y audita el fallo |
+| Solo formato EDF | Búsqueda de enlaces a CSV, JSON, MAT o ZIP en la ficha | **Pasa:** solo se ofrece `/download/[id]` para el EDF |
+| Auditoría | Revisión de `data/audit.log.json` tras descargas y bloqueos | **Pasa:** se registran `download.edf` con usuario, objetivo, resultado y detalle |
+| Visor público | `GET /files/ecg-01.edf` y visor de la ficha | **Pasa:** el visor sigue funcionando; `/files` solo entrega archivos catalogados y sanitizados |
+
+### Notas técnicas
+
+- `lib/download.ts` concentra la lectura del EDF, el cálculo del SHA-256, la
+  comparación con el catálogo, la actualización de `lastVerifiedAt` y la
+  auditoría.
+- `app/download/[id]/route.ts` exige sesión, bloquea señales no sanitizadas,
+  dadas de baja o con hash incorrecto, y responde con el EDF como adjunto.
+- Los errores de descarga se comunican mediante redirección a la ficha con un
+  código (`hash`, `unsafe`, `deleted`, `missing`, `invalid` o `error`), que la
+  página traduce a un mensaje visible.
+- El visor público continúa usando `/files/[filename]`, pero esa ruta ahora
+  verifica que el archivo esté catalogado, sanitizado y visible para la sesión.
+- La verificación no modifica las muestras ni la cabecera del EDF: solo agrega
+  la fecha de la última verificación al catálogo.
+
+### Limitación aceptada
+
+- El visor público necesita recibir el EDF completo para dibujarlo en el
+  navegador. Por eso `/files/[filename]` sigue entregando bytes a quien consulte
+  la ficha, aunque no exista un botón de descarga. La descarga oficial,
+  verificada y auditada se realiza únicamente por `/download/[id]`.
 
 ## Próximas verificaciones
 
-Las secciones de las issues #3, #11, #12, #13 y #14
+Las secciones de las issues #3, #12, #13 y #14
 se completarán a medida que se implementen y verifiquen esos flujos.

@@ -19,6 +19,18 @@ export const metadata: Metadata = {
 
 type SignalPageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ download?: string | string[] }>;
+};
+
+const DOWNLOAD_ERRORS: Record<string, string> = {
+  hash: "La verificación SHA-256 no coincide con el hash registrado. La descarga se bloqueó.",
+  unsafe:
+    "La descarga está bloqueada porque la señal no está marcada como sanitizada.",
+  deleted:
+    "La señal está dada de baja. Restáurela desde la administración antes de descargar el archivo.",
+  missing: "No se encontró el archivo EDF asociado a la señal.",
+  invalid: "El registro no permite una descarga segura.",
+  error: "No se pudo verificar el archivo EDF. Intente nuevamente.",
 };
 
 type ChannelLoadResult = {
@@ -125,8 +137,11 @@ function Badge({
   return <span className={className}>{children}</span>;
 }
 
-export default async function SignalPage({ params }: SignalPageProps) {
-  const { id } = await params;
+export default async function SignalPage({
+  params,
+  searchParams,
+}: SignalPageProps) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const [session, records] = await Promise.all([getSession(), readCatalog()]);
   const record = records.find((item) => item.id === id);
 
@@ -134,6 +149,11 @@ export default async function SignalPage({ params }: SignalPageProps) {
 
   const isAdmin = session?.role === "admin";
   if (record.status === "deleted" && !isAdmin) notFound();
+
+  const downloadCode = Array.isArray(query.download)
+    ? query.download[0]
+    : query.download;
+  const downloadError = downloadCode ? DOWNLOAD_ERRORS[downloadCode] : undefined;
 
   const { channels, error } = await loadChannels(record);
   const channelCount = channels.length > 0 ? channels.length : record.channels;
@@ -185,6 +205,15 @@ export default async function SignalPage({ params }: SignalPageProps) {
         </p>
       </header>
 
+      {downloadError ? (
+        <p
+          role="alert"
+          className="mt-6 max-w-3xl rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          {downloadError}
+        </p>
+      ) : null}
+
       <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section
           aria-labelledby="metadatos"
@@ -217,6 +246,15 @@ export default async function SignalPage({ params }: SignalPageProps) {
               <time dateTime={record.updatedAt}>
                 {formatDate(record.updatedAt)}
               </time>
+            </Detail>
+            <Detail label="Última verificación de integridad">
+              {record.lastVerifiedAt ? (
+                <time dateTime={record.lastVerifiedAt}>
+                  {formatDate(record.lastVerifiedAt)}
+                </time>
+              ) : (
+                "Sin verificaciones registradas"
+              )}
             </Detail>
             <Detail label="Archivo">{record.filename}</Detail>
             <Detail label="Estado de sanitización">
@@ -255,17 +293,16 @@ export default async function SignalPage({ params }: SignalPageProps) {
 
               {session && record.sanitized ? (
                 <a
-                  href={`/files/${encodeURIComponent(record.filename)}`}
-                  download
+                  href={`/download/${encodeURIComponent(record.id)}`}
                   className="rounded-md border border-line px-4 py-2 text-center text-sm font-semibold transition hover:bg-surface-alt"
                 >
-                  Descargar EDF
+                  Descargar EDF verificado
                 </a>
               ) : null}
 
               {!session ? (
                 <Link
-                  href="/login"
+                  href={`/login?next=${encodeURIComponent(`/signals/${record.id}`)}`}
                   className="rounded-md border border-line px-4 py-2 text-center text-sm font-semibold transition hover:bg-surface-alt"
                 >
                   Iniciar sesión para descargar
@@ -304,8 +341,9 @@ export default async function SignalPage({ params }: SignalPageProps) {
               ) : null}
             </div>
             <p className="mt-4 text-xs leading-5 text-muted">
-              La verificación de hash y la auditoría de la descarga se
-              implementarán en la issue #11.
+              La descarga verifica el SHA-256 del archivo contra el catálogo
+              antes de entregarlo y queda registrada en{" "}
+              <code className="font-mono text-xs">data/audit.log.json</code>.
             </p>
           </section>
 
