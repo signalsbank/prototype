@@ -473,6 +473,182 @@ de baja, la comprobación se hace en `proxy.ts` antes del streaming.
 - El prototipo no implementa tema oscuro ni detección de la preferencia del
   sistema, por decisión de alcance.
 
-## Próximas verificaciones
+## Issue #14 — QA final del prototipo
 
-La sección de la issue #14 se completará al ejecutar la QA final del prototipo.
+### Entorno de verificación
+
+- **Fecha:** 2026-12-04.
+- **Sistema:** Linux local, Node.js 24.19.0, npm 11.17.0, Next.js 16.5.0.
+- **Build:** producción (`npm run build` + `npm start`) en `http://127.0.0.1:3100`.
+- **Navegadores:** Chromium 158.0.8127.36 y Firefox 161.0.
+- **Resoluciones:** escritorio 1280 × 900 y móvil 375 × 812.
+- **Datos:** catálogo restaurado a 30 registros después de las pruebas; el EDF
+  temporal de ingesta se eliminó. `data/audit.log.json` y
+  `data/auth-state.json` volvieron a su estado inicial.
+- **Safari:** no disponible en el entorno. No se usó WebKitGTK como sustituto
+  porque no es Safari; la verificación cruzada se completó con Chromium y
+  Firefox.
+- **Pruebas automatizadas:** no se incorporaron. Toda la verificación es
+  manual y se apoya en `npm run seed:verify` para el dataset.
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa; 13 rutas generadas y proxy compilado |
+| `npm run seed:verify` | Pasa; 30 registros del seed, 15 ECG, 15 EEG, 9 patologías y 4 grupos etarios |
+| `npm start` + `GET /` | Responde `200` en el build de producción |
+| `GET /catalog` | Responde `200` con 30 tarjetas únicas (`data-signal-id`) |
+
+### Plan de verificación manual ejecutado
+
+| Flujo | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Arranque y build | `npm run build`, `npm start`, `GET /` y `GET /catalog` | **Pasa:** build sin errores; home y catálogo responden `200` |
+| Consulta pública | `GET /`, `/catalog`, `/signals/ecg-01` y `/demo` sin cookie | **Pasa:** las cuatro responden `200`; no hay redirección al login |
+| Dataset de 30 EDF | `npm run seed:verify` y conteo de tarjetas del catálogo público | **Pasa:** 30 registros únicos, 15 ECG y 15 EEG |
+| Búsqueda y filtros | `?q=fibrilacion`, `?type=EEG`, `?type=ECG&ageGroup=Pediatría`, `?pathology=Descarga epileptiforme` | **Pasa:** 2, 15, 4 y 4 resultados respectivamente |
+| Orden y estado vacío | `sort=recent`, `sort=oldest`, `sort=name` y `q=zzzz` | **Pasa:** primero `eeg-15`, `ecg-01` y `ecg-06`; el estado vacío muestra «Sin resultados» |
+| Ficha y visor | `GET /signals/ecg-01` y `GET /signals/eeg-02` | **Pasa:** ficha completa; visor con 3 canales y 19 canales respectivamente |
+| Login y roles | Login real de `admin` y `consultor`; acceso a `/admin`, `/admin/signals`, `/admin/upload` y edición | **Pasa:** Administrador `200`; Consultor `403`; anónimo `307` al login |
+| Expiración de sesión | Servidor con `AUTH_ADMIN_TIMEOUT_MINUTES=0.02`; acceso inmediato y a los 2 s | **Pasa:** `200` inmediato; luego `307` a `/login?expired=1` y cookie eliminada |
+| Bloqueo por intentos fallidos | Cinco intentos incorrectos con `consultor` y luego la contraseña correcta | **Pasa:** el quinto intento bloquea 15 minutos y la contraseña correcta sigue bloqueada |
+| Cierre de sesión | Botón «Cerrar sesión» y nuevo acceso a `/admin` | **Pasa:** vuelve a `/`; `/admin` termina en `/login?next=%2Fadmin` |
+| Cookie manipulada | Firma alterada en `biosignal_session` y `GET /admin` | **Pasa:** `307` al login; la sesión no se acepta |
+| Sin registro ni recuperación | `GET /register`, `/forgot-password` y `/reset-password` | **Pasa:** los tres responden `404` |
+| Visualizador: render, paneo, zoom y canales | Arrastre, rueda, flechas, zoom X, presets de 25 mm/s y 10 mm/mV, «Solo», casillas y reordenamiento | **Pasa:** render multicanal, ventana y ganancias cambian; 12 → 11 → 1 canales y vuelta a 12 |
+| Rendimiento del visualizador | 1,2 s de eventos continuos en ECG de 12 canales, EEG de 19, 21 y 32 canales | **Pasa:** 61,1–61,2 FPS en Chromium; 60,5 FPS en Firefox con 12 canales |
+| Carga válida | Carga real de un EDF sintético desde `/admin/upload` | **Pasa:** «Carga completada» en 121 ms; registro activo en el catálogo |
+| Validación de extensión | Intento de carga de `qa-invalid.txt` | **Pasa:** «El archivo debe tener extensión .edf o .edf+.»; el campo queda vacío |
+| Validación de cabecera | Intento de carga de 600 bytes con extensión `.edf` | **Pasa:** rechazo con el mensaje del parser; no se crea archivo ni registro |
+| Sanitización | Parseo del EDF cargado y comparación con el archivo de origen | **Pasa:** paciente `X`, registro genérico, transductor `Sanitized`, prefilter `None`, 0 anotaciones TAL y muestras digitales idénticas |
+| Edición de metadatos | Cambio de nombre desde `/admin/signals/ecg-15/edit` | **Pasa:** «Los metadatos se guardaron correctamente» y el catálogo refleja el cambio |
+| Baja lógica | Modal de confirmación con checkbox y envío | **Pasa:** el público recibe `404`; el Administrador sigue viendo la ficha con `200` |
+| Restauración | Botón «Restaurar» en la papelera administrativa | **Pasa:** la señal vuelve a estar activa y el público recibe `200` |
+| Auditoría | Revisión de `data/audit.log.json` después de las operaciones | **Pasa:** se registran `auth.login`, `auth.lock`, `auth.logout`, `ingest.upload`, `signal.update`, `signal.delete`, `signal.restore` y `download.edf` |
+| Descarga verificada | `GET /download/ecg-01` con Consultor y con Administrador | **Pasa:** `200`, `application/octet-stream` y `Content-Disposition: attachment` |
+| Integridad SHA-256 | Comparación del archivo descargado con el catálogo y con `public/edf/ecg-01.edf` | **Pasa:** los tres hashes coinciden (`eba07736…`) |
+| Hash incorrecto | Alteración temporal del hash del catálogo y descarga | **Pasa:** `307` a `?download=hash`; no se entrega el archivo; el catálogo se restauró |
+| Descarga sin sesión | `GET /download/ecg-01` sin cookie | **Pasa:** `307` al login y evento de auditoría como denegado |
+| Ruta de archivos segura | `GET /files/..%2F..%2Fdata%2Fauth-users.json` | **Pasa:** `400`; solo se aceptan nombres `.edf` simples |
+| Demo pública | `GET /demo` sin cookie y conteo de tarjetas de catálogo | **Pasa:** `200`, «Visualizador interactivo» y 0 tarjetas de catálogo |
+| Banner institucional | Inspección de `/` y `/demo` | **Pasa:** enlace al portal de admisiones con `target="_blank"` y `rel="noopener noreferrer"` |
+| Responsive | Medición de `scrollWidth` a 375 px en rutas públicas y administrativas | **Pasa:** `scrollWidth = 375`; el visor muestra 2 canales por defecto |
+| Accesibilidad y guía de diseño | Recorrido por teclado, foco visible, etiquetas y revisión de la guía | **Pasa:** se mantienen los resultados de la issue #13; sin cambios visuales ni de contraste |
+| Cross-browser | Chromium 158 y Firefox 161 en home, catálogo, ficha, demo y visor | **Pasa:** render y canvas correctos; Firefox dibuja el visor de 12 canales a 60,5 FPS |
+| Restauración final | `git checkout -- data`, eliminación del EDF de prueba y `npm run seed:verify` | **Pasa:** catálogo de 30 registros, sin archivos temporales |
+
+### Rendimiento local
+
+Mediciones sobre el build de producción, servidor local en caliente. TTIS se
+aproximó desde el inicio de la navegación hasta que el contenido clave quedó
+disponible (tarjetas del catálogo, ficha y canvas dibujado).
+
+| Pantalla | TTIS aproximado (Chromium) | FCP (Chromium) | Carga (Firefox) |
+| :--- | ---: | ---: | ---: |
+| Home | 44 ms | 44 ms | 36 ms |
+| Catálogo | 43 ms | 32 ms | 45 ms |
+| Ficha `ecg-01` con visor | 77 ms | 32 ms | 41 ms |
+| Ficha `eeg-02` con visor | 67 ms | 36 ms | 46 ms |
+| Demo | 84 ms | 32 ms | 43 ms |
+| Login | 42 ms | 40 ms | 34 ms |
+
+| Escenario | Resultado |
+| :--- | :--- |
+| FPS con 12 canales (ECG `ecg-03`) | **61,1 FPS** en Chromium; **60,5 FPS** en Firefox |
+| FPS con 19 canales (EEG `eeg-02`) | **61,2 FPS** en Chromium |
+| FPS con 21 canales (EEG `eeg-15`) | **61,1 FPS** en Chromium |
+| FPS con 32 canales (EEG `eeg-04`) | **61,1 FPS** en Chromium |
+| Ingesta de un EDF de 16 KB desde la UI | **121 ms** de extremo a extremo (incluye validación, sanitización, escritura y actualización del catálogo) |
+| Ingesta de un EDF de 38,1 MB (issue #9) | **176 ms**, referencia para archivos cercanos al límite de 50 MB |
+
+No se garantizan estos valores fuera del entorno local: no hay medición de
+carga concurrente, red real ni hardware de producción.
+
+### Defectos encontrados
+
+| ID | Descripción | Severidad | Estado |
+| :--- | :--- | :--- | :--- |
+| — | No se encontraron defectos críticos, bloqueantes ni funcionales abiertos. | — | Cerrado |
+
+Observaciones que no son defectos:
+
+- El visor carga el EDF completo en el navegador; por eso `/files/[filename]`
+  sigue entregando bytes a quien consulta la ficha. Es la limitación aceptada
+  de las issues #6 y #11, no una regresión de la QA.
+- La verificación con Safari no se pudo ejecutar porque el entorno no dispone
+  de macOS ni Safari. Se documenta como limitación de la evidencia.
+- Durante la automatización de la QA, un selector de formulario tomó el
+  formulario de cierre de sesión de la cabecera en las rutas administrativas.
+  Se corrigió el script de prueba (selección del formulario que contiene el
+  campo) y se repitieron las pruebas; el producto no se modificó por este
+  hallazgo.
+
+### Limitaciones explícitas del prototipo
+
+- **Sin base de datos:** el catálogo vive en `data/catalog.json`.
+- **Sin backend ni API separada:** solo Next.js, Server Components y Server
+  Actions.
+- **Sin TLS:** el prototipo se sirve por HTTP local; `AUTH_COOKIE_SECURE` debe
+  activarse y hace falta HTTPS para un entorno real.
+- **Sin 100 usuarios concurrentes:** no hay pruebas de carga ni garantía de
+  concurrencia.
+- **Sin 99,9 % de disponibilidad:** no hay despliegue productivo, balanceo,
+  monitoreo ni alta disponibilidad.
+- **Sin validez legal de la anonimización:** la sanitización es de prototipo;
+  no certifica anonimización, no evalúa reidentificación y no debe usarse con
+  datos personales reales.
+- **Sin pruebas automatizadas:** la aceptación es manual y no reemplaza una
+  suite de regresión.
+- **Una sola instancia:** el filesystem local no es compartido ni escalable.
+- **Sesión sin revocación server-side:** un token copiado sigue siendo válido
+  hasta su expiración; el secreto HMAC por defecto es de demostración.
+- **Safari no verificado:** solo se probaron Chromium 158 y Firefox 161.
+- **Lighthouse solo en rutas públicas:** las rutas administrativas se
+  verificaron manualmente con sesión, no con Lighthouse.
+- **Demo de una sola señal:** la exploración completa se ofrece en el catálogo
+  público.
+
+### Criterios de aceptación de la issue
+
+- [x] Todos los flujos del plan se ejecutaron y quedaron marcados como pasa.
+- [x] No quedan defectos críticos o bloqueantes abiertos.
+- [x] El dataset de 30 EDF se verificó desde el catálogo público.
+- [x] Se adjuntan capturas de la verificación manual en
+  `docs/evidencia-issue-14/`.
+- [x] `docs/acceptance.md` enumera los límites del prototipo.
+- [x] `npm run build` pasa y la verificación manual queda registrada.
+
+### Evidencia visual
+
+Las capturas se tomaron del build de producción. El registro «QA ingesta
+final» y el archivo temporal se eliminaron después de la prueba; las capturas
+de administración se conservan como evidencia del flujo.
+
+- [Catálogo público con 30 señales (Chromium)](evidencia-issue-14/chromium-catalogo.png)
+- [Ficha pública y visualizador `ecg-01` (Chromium)](evidencia-issue-14/chromium-ficha-ecg-01.png)
+- [Demo pública (Chromium)](evidencia-issue-14/chromium-demo.png)
+- [Ficha en móvil a 375 px (Chromium)](evidencia-issue-14/chromium-movil-ficha.png)
+- [Formulario de ingesta (Chromium)](evidencia-issue-14/chromium-admin-carga.png)
+- [Gestión de señales durante la ingesta de QA (Chromium)](evidencia-issue-14/chromium-admin-senales.png)
+- [Resultado de la ingesta y sanitización (Chromium)](evidencia-issue-14/chromium-ingesta-resultado.png)
+- [Catálogo público con 30 señales (Firefox)](evidencia-issue-14/firefox-catalogo.png)
+- [Visualizador en Firefox](evidencia-issue-14/firefox-visualizador.png)
+- [Ficha en móvil a 375 px (Firefox)](evidencia-issue-14/firefox-movil.png)
+
+![Catálogo público verificado en Chromium](evidencia-issue-14/chromium-catalogo.png)
+
+![Ficha pública y visualizador de ECG en Chromium](evidencia-issue-14/chromium-ficha-ecg-01.png)
+
+![Visualizador verificado en Firefox](evidencia-issue-14/firefox-visualizador.png)
+
+### Conclusión
+
+El prototipo es coherente con el alcance académico: los flujos principales
+funcionan de punta a punta en local, el dataset de 30 EDF queda verificado y no
+quedan defectos críticos abiertos. La QA no certifica el producto ni sustituye
+las limitaciones declaradas: sigue siendo un prototipo local, sin backend, sin
+base de datos, sin TLS, sin pruebas automatizadas y con anonimización de
+demostración.

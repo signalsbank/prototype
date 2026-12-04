@@ -134,6 +134,7 @@ data/
 docs/
   guia-de-diseno.md     guía visual simple y formal, en modo claro
   acceptance.md         registro de verificación manual y límites
+  evidencia-issue-14/   capturas de la QA final del prototipo
 public/edf/             archivos EDF sanitizados; se sirven por /files/[filename]
 scripts/
   seed.ts               generador del dataset sintético
@@ -238,4 +239,4 @@ ausencia de datos personales).
 | #11 | Descarga sanitizada con SHA-256 verificado y auditoría (completada) |
 | #12 | Demo pública, banner institucional y consulta sin credenciales (completada) |
 | #13 | Guía de diseño, responsive y accesibilidad WCAG 2.1 AA (completada) |
-| #14 | QA del prototipo |
+| #14 | QA final, evidencia manual y límites documentados (completada) |
