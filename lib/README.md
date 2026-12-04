@@ -7,6 +7,8 @@ local, sin dependencias externas.
 | Módulo           | Responsabilidad                                                  | Estado / Issue |
 | :--------------- | :--------------------------------------------------------------- | :------------- |
 | `catalog.ts`     | Tipo `SignalRecord` y lectura/escritura de `data/catalog.json`   | Implementado en #2; usado en #5, #6, #9 y #10 |
+| `signal-metadata.ts` | Validación compartida de los metadatos académicos            | Implementado en #10 |
+| `admin-signals.ts` | Edición, baja lógica y restauración con auditoría              | Implementado en #10 |
 | `ingest.ts`      | Validación, sanitización y alta de cargas EDF/EDF+               | Implementado en #9 |
 | `edf/writer.ts`  | Escritor EDF mínimo, sin dependencias                            | Implementado en #2; reutilizable en #11 |
 | `edf/parser.ts`  | Parser EDF/EDF+ (cabecera, señales y anotaciones TAL)            | Implementado en #3; ver `edf/README.md` |
@@ -15,7 +17,7 @@ local, sin dependencias externas.
 | `auth-token.ts`  | Payload y firma HMAC de la cookie de sesión                      | Implementado en #4 |
 | `auth-store.ts`  | Usuarios `scrypt` y estado de intentos/bloqueo                   | Implementado en #4 |
 | `auth-routes.ts` | Política de rutas públicas y solo Admin                          | Implementado en #4 |
-| `audit.ts`       | Registro local de eventos en `data/audit.log.json`               | Implementado en #4; ampliado en #10 y #11 |
+| `audit.ts`       | Registro local de eventos y helper `recordAuditEvent`            | Implementado en #4; ampliado en #10 y #11 |
 
 Los scripts de generación y verificación del dataset están en `scripts/` e
 importan estos módulos por rutas relativas para poder ejecutarse con `tsx`.

@@ -291,8 +291,14 @@ export default async function SignalPage({ params }: SignalPageProps) {
                     Editar metadatos
                   </Link>
                   <p className="mt-2 text-xs leading-5 text-muted">
-                    La baja lógica, la restauración y la edición se implementan
-                    en la issue #10.
+                    La baja lógica y la restauración se gestionan desde{" "}
+                    <Link
+                      href="/admin/signals"
+                      className="font-semibold text-brand-dark hover:underline"
+                    >
+                      Administración → Señales
+                    </Link>
+                    .
                   </p>
                 </div>
               ) : null}

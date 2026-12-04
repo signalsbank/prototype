@@ -262,7 +262,55 @@ de baja, la comprobación se hace en `proxy.ts` antes del streaming.
 - La sanitización es de prototipo. No certifica anonimización, no evalúa
   reidentificación y no debe usarse con datos personales reales.
 
+## Issue #10 — Administración y curaduría
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa; se agregan `/admin/signals` y se completa `/admin/signals/[id]/edit` |
+
+### Matriz de aceptación
+
+| Criterio | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Acceso solo para Administrador | `GET /admin/signals` y `GET /admin/signals/ecg-01/edit` sin cookie, con Consultor y con Administrador | **Pasa:** `307` al login, `403` y `200` respectivamente |
+| Edición persistente | Cambio de nombre, tipo (ECG → EMG), patología, grupo etario, equipamiento y notas desde el formulario; lectura posterior de `data/catalog.json` | **Pasa:** los seis campos se guardan y la ficha refleja el nombre actualizado |
+| Validación de campos | Envío con el nombre compuesto solo por espacios | **Pasa:** mensaje «Revise los campos marcados» y error por campo; el catálogo no cambia |
+| Baja con doble confirmación | Apertura del modal y envío sin marcar la confirmación explícita | **Pasa:** el modal permanece abierto y no se ejecuta la baja |
+| Baja lógica | Confirmación explícita dentro del modal | **Pasa:** el registro queda con `status: "deleted"`; el archivo y la entrada se conservan |
+| Visibilidad pública | Catálogo público y ficha del registro dado de baja sin sesión | **Pasa:** el nombre no aparece en `/catalog` y `/signals/ecg-01` responde `404` |
+| Visibilidad del Administrador | Ficha y papelera con sesión de Administrador | **Pasa:** la ficha responde `200` y `/admin/signals` muestra el registro en la papelera |
+| Restauración | Botón «Restaurar» de la papelera administrativa | **Pasa:** el registro vuelve a `status: "active"` y reaparece en el catálogo público |
+| Permisos del Consultor | Acceso a la gestión y a la edición con cookie de Consultor | **Pasa:** ambas rutas responden `403`; las Server Actions también usan `requireAdmin()` |
+| Auditoría | Revisión de `data/audit.log.json` tras edición válida, edición inválida, baja y restauración | **Pasa:** se registran `signal.update` (éxito y fallo), `signal.delete` y `signal.restore` con usuario, objetivo, resultado y detalle |
+| Catálogo y ficha sin reinicio | Navegación después de cada operación sobre el servidor de producción | **Pasa:** las rutas dinámicas y `revalidatePath` reflejan el estado actualizado |
+| Sin base de datos ni API externa | Revisión del flujo | **Pasa:** Server Actions, `data/catalog.json`, `data/audit.log.json` y filesystem local |
+
+### Notas técnicas
+
+- La lógica de curaduría vive en `lib/admin-signals.ts`; las Server Actions de
+  `app/actions/signals.ts` solo validan la sesión, leen el formulario y
+  revalidan las rutas afectadas.
+- La validación de metadatos se comparte con la ingesta mediante
+  `lib/signal-metadata.ts`, para que alta y edición apliquen los mismos límites.
+- `lib/audit.ts` expone `recordAuditEvent`, que no interrumpe la operación si
+  falla la escritura de auditoría. Lo usan la ingesta y la curaduría.
+- La baja es lógica: no elimina el EDF ni la entrada del catálogo. La
+  restauración cambia solo `status` y `updatedAt`; no revierte los metadatos
+  editados.
+- La papelera pública del catálogo enlaza a `/admin/signals`, donde el
+  Administrador puede restaurar cada señal.
+
+### Limitación aceptada
+
+- El archivo EDF de una señal dada de baja sigue accesible por URL directa en
+  `/files/[filename]`. La restricción de descarga, la verificación de hash y la
+  auditoría de exportación corresponden a la issue #11.
+
 ## Próximas verificaciones
 
-Las secciones de las issues #3, #10, #11, #12, #13 y #14
+Las secciones de las issues #3, #11, #12, #13 y #14
 se completarán a medida que se implementen y verifiquen esos flujos.

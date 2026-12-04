@@ -86,12 +86,14 @@ app/                    rutas, layouts, estilos y páginas
   page.tsx              home pública
   actions/auth.ts       Server Actions de login y logout
   actions/upload.ts     Server Action de ingesta EDF/EDF+
+  actions/signals.ts    Server Actions de edición, baja y restauración
   login/page.tsx        acceso de demostración para gestión
   login/login-form.tsx  formulario cliente con validación
   catalog/page.tsx      catálogo público con búsqueda, filtros y papelera
   signals/[id]/page.tsx ficha pública con metadatos y canales
   files/[filename]/     entrega EDF desde public/edf en tiempo de ejecución
   admin/page.tsx        gestión restringida al Administrador
+  admin/signals/        listado, papelera y edición de señales
   admin/upload/         formulario y pantalla de resultado de la ingesta
   forbidden.tsx         UI del error 403
   not-found.tsx         página 404
@@ -106,6 +108,8 @@ lib/                    lógica de negocio (ver lib/README.md)
   auth-store.ts         usuarios, hash scrypt y estado de bloqueo
   auth-routes.ts        política de rutas públicas y solo Admin
   audit.ts              registro local de eventos
+  signal-metadata.ts    validación compartida de metadatos académicos
+  admin-signals.ts      edición, baja lógica y restauración de señales
   ingest.ts             validación, sanitización y alta de una carga EDF/EDF+
   edf/writer.ts         escritor EDF mínimo
   edf/sanitizer.ts      sanitización de cabecera y anotaciones TAL
@@ -142,6 +146,12 @@ el TAL de *timekeeping* y elimina el texto de las anotaciones TAL, guarda el
 archivo con un nombre aleatorio, calcula su SHA-256, agrega la ficha al catálogo
 y registra el evento en la auditoría. Es una sanitización de prototipo, no un
 proceso certificado de anonimización.
+
+La curaduría de `/admin/signals` permite editar los metadatos académicos, dar de
+baja una señal de forma lógica y restaurarla desde la papelera. Las bajas no
+eliminan el EDF ni la entrada del catálogo: solo cambian el estado, de modo que
+la señal deja de aparecer en el catálogo público y en la ficha. Cada operación
+se registra en `data/audit.log.json`.
 
 La fuente de verdad del alcance es el repositorio documental de BioSignal, en
 particular `AGENTS.md` y `content/contexto-del-proyecto.md`.
@@ -202,5 +212,6 @@ ausencia de datos personales).
 | #4 | Login, roles y sesión de demostración; consulta pública (completada) |
 | #5 a #8 | Catálogo, ficha y visualizador (completadas) |
 | #9 | Ingesta administrativa EDF/EDF+ con validación y sanitización (completada) |
-| #10 a #13 | Administración, descarga, demo y UI |
+| #10 | Edición de metadatos, baja lógica, restauración y auditoría (completada) |
+| #11 a #13 | Descarga, demo y UI |
 | #14 | QA del prototipo |

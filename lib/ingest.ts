@@ -1,17 +1,20 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { appendAuditEvent, type AuditResult } from "./audit";
+import { recordAuditEvent, type AuditResult } from "./audit";
 import { readCatalog, writeCatalog, type SignalRecord, type SignalType } from "./catalog";
 import { EdfParseError } from "./edf/errors";
 import { sanitizeEdf, type EdfSanitizationReport } from "./edf/sanitizer";
+import {
+  validateSignalMetadata,
+  type SignalField,
+  type SignalMetadata,
+} from "./signal-metadata";
 
 export const EDF_DIR = path.join(process.cwd(), "public", "edf");
 export const DEFAULT_UPLOAD_MAX_MB = 50;
 export const DEFAULT_UPLOAD_NOTES =
   "Señal cargada desde la ingesta administrativa del prototipo y sanitizada de forma automática.";
-
-const SIGNAL_TYPES: readonly SignalType[] = ["ECG", "EEG", "EMG"];
 
 export type UploadSource = {
   name: string;
@@ -19,23 +22,8 @@ export type UploadSource = {
   arrayBuffer(): Promise<ArrayBuffer>;
 };
 
-export type IngestMetadata = {
-  displayName: string;
-  signalType: string;
-  pathology: string;
-  ageGroup: string;
-  equipment: string;
-  notes: string;
-};
-
-export type IngestField =
-  | "displayName"
-  | "signalType"
-  | "pathology"
-  | "ageGroup"
-  | "equipment"
-  | "notes"
-  | "confirm";
+export type IngestMetadata = SignalMetadata;
+export type IngestField = SignalField | "confirm";
 
 export type IngestFailureCode =
   | "INVALID_EXTENSION"
@@ -85,83 +73,19 @@ export function isEdfFilename(name: string): boolean {
   return lower.endsWith(".edf") || lower.endsWith(".edf+");
 }
 
-export function isSignalType(value: string): value is SignalType {
-  return (SIGNAL_TYPES as readonly string[]).includes(value);
-}
-
-function validateMetadata(
-  metadata: IngestMetadata,
-): { fieldErrors: Partial<Record<IngestField, string>>; values: IngestMetadata } {
-  const fieldErrors: Partial<Record<IngestField, string>> = {};
-
-  const displayName = metadata.displayName.trim();
-  const pathology = metadata.pathology.trim();
-  const ageGroup = metadata.ageGroup.trim();
-  const equipment = metadata.equipment.trim();
-  const notes = metadata.notes.trim();
-
-  if (!displayName) {
-    fieldErrors.displayName = "Ingrese un nombre para la señal.";
-  } else if (displayName.length > 120) {
-    fieldErrors.displayName = "El nombre no puede superar los 120 caracteres.";
-  }
-
-  if (!isSignalType(metadata.signalType)) {
-    fieldErrors.signalType = "Seleccione un tipo de señal válido.";
-  }
-
-  if (!pathology) {
-    fieldErrors.pathology = "Ingrese la patología o el hallazgo principal.";
-  } else if (pathology.length > 120) {
-    fieldErrors.pathology = "La patología no puede superar los 120 caracteres.";
-  }
-
-  if (!ageGroup) {
-    fieldErrors.ageGroup = "Ingrese el grupo etario.";
-  } else if (ageGroup.length > 80) {
-    fieldErrors.ageGroup = "El grupo etario no puede superar los 80 caracteres.";
-  }
-
-  if (!equipment) {
-    fieldErrors.equipment = "Ingrese el equipamiento utilizado.";
-  } else if (equipment.length > 120) {
-    fieldErrors.equipment = "El equipamiento no puede superar los 120 caracteres.";
-  }
-
-  if (notes.length > 1000) {
-    fieldErrors.notes = "Las notas no pueden superar los 1000 caracteres.";
-  }
-
-  return {
-    fieldErrors,
-    values: {
-      displayName,
-      signalType: metadata.signalType,
-      pathology,
-      ageGroup,
-      equipment,
-      notes: notes || DEFAULT_UPLOAD_NOTES,
-    },
-  };
-}
-
 async function logIngestEvent(
   actor: string,
   target: string,
   result: AuditResult,
   detail?: string,
 ): Promise<void> {
-  try {
-    await appendAuditEvent({
-      actor,
-      action: "ingest.upload",
-      target,
-      result,
-      ...(detail ? { detail } : {}),
-    });
-  } catch (error) {
-    console.error("No se pudo escribir el evento de auditoría de ingesta:", error);
-  }
+  await recordAuditEvent({
+    actor,
+    action: "ingest.upload",
+    target,
+    result,
+    ...(detail ? { detail } : {}),
+  });
 }
 
 function failure(
@@ -266,7 +190,9 @@ export async function ingestUploadedFile({
     );
   }
 
-  const { fieldErrors, values } = validateMetadata(metadata);
+  const { fieldErrors, values } = validateSignalMetadata(metadata, {
+    defaultNotes: DEFAULT_UPLOAD_NOTES,
+  });
   if (Object.keys(fieldErrors).length > 0) {
     return failure(
       actor,

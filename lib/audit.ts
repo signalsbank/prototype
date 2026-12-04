@@ -64,3 +64,20 @@ export async function appendAuditEvent(
 
   return run;
 }
+
+/**
+ * Registra un evento sin interrumpir el flujo principal si la escritura falla.
+ * La ingesta, la curaduría y la descarga comparten este helper.
+ */
+export async function recordAuditEvent(
+  event: Omit<AuditEvent, "at"> & { at?: string },
+  filePath: string = AUDIT_PATH,
+): Promise<boolean> {
+  try {
+    await appendAuditEvent(event, filePath);
+    return true;
+  } catch (error) {
+    console.error("No se pudo escribir el evento de auditoría:", error);
+    return false;
+  }
+}

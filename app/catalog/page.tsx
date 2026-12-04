@@ -407,8 +407,15 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
                 Papelera
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Señales dadas de baja. Solo visible para Administrador; la
-                restauración se implementará en la issue #10.
+                Señales dadas de baja. Solo visibles para el Administrador; la
+                restauración se realiza desde{" "}
+                <Link
+                  href="/admin/signals"
+                  className="font-semibold text-brand-dark hover:underline"
+                >
+                  Administración → Señales
+                </Link>
+                .
               </p>
             </div>
             <span className="rounded border border-line px-3 py-1 text-sm text-muted">

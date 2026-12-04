@@ -15,20 +15,23 @@ const acciones = [
     descripcion: "Ingesta local de EDF/EDF+ con validación y anonimización.",
     issue: 9,
     href: "/admin/upload",
+    cta: "Cargar señal",
     disponible: true,
   },
   {
     titulo: "Curaduría de metadatos",
     descripcion: "Edición de fichas, baja lógica y restauración con auditoría.",
     issue: 10,
-    href: null,
-    disponible: false,
+    href: "/admin/signals",
+    cta: "Gestionar señales",
+    disponible: true,
   },
   {
     titulo: "Descarga sanitizada",
     descripcion: "Exportación del EDF con hash verificado y registro de auditoría.",
     issue: 11,
     href: null,
+    cta: null,
     disponible: false,
   },
 ] as const;
@@ -44,8 +47,8 @@ export default async function AdminPage() {
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Administración</h1>
       <p className="mt-3 leading-7 text-muted">
         Acceso permitido para <span className="font-semibold text-ink">{session.displayName}</span>{" "}
-        ({ROLE_LABELS[session.role]}). La carga de señales ya está disponible; el
-        resto de las acciones de gestión se habilita en los próximos incrementos.
+        ({ROLE_LABELS[session.role]}). La carga y la curaduría de señales ya están
+        disponibles; la descarga sanitizada se habilita en el próximo incremento.
       </p>
 
       <ul className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -72,7 +75,7 @@ export default async function AdminPage() {
                 href={accion.href}
                 className="mt-4 inline-block text-sm font-semibold text-brand-dark hover:underline"
               >
-                Iniciar carga
+                {accion.cta}
               </Link>
             ) : (
               <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-brand-dark">
