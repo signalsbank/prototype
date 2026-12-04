@@ -48,6 +48,11 @@ Las contraseñas no están en texto plano en el código: `data/auth-users.json`
 guarda hashes `scrypt` con sal aleatoria. Las credenciales de arriba son
 explícitamente de demostración y están documentadas para poder probar el flujo.
 
+La demo pública vive en `/demo`: muestra una única señal sintética elegida por
+`DEMO_SIGNAL_ID`, reutiliza el visualizador en modo lectura y no ofrece acciones
+de administración ni descarga. La home y la demo incluyen un banner al portal de
+admisiones configurado con `NEXT_PUBLIC_ADMISSIONS_URL`.
+
 La sesión vive en una cookie `httpOnly` firmada con HMAC. El Administrador
 cierra sesión por inactividad a los 30 minutos; al quinto intento fallido
 consecutivo la cuenta se bloquea temporalmente y el evento se registra en
@@ -63,6 +68,8 @@ Variables opcionales:
 | `AUTH_LOCK_MINUTES` | `15` | Duración del bloqueo por intentos fallidos. |
 | `AUTH_COOKIE_SECURE` | `0` | Poner `1` sólo si se sirve por HTTPS. |
 | `UPLOAD_MAX_MB` | `50` | Tamaño máximo de un EDF/EDF+ cargado desde `/admin/upload`. El límite de la Server Action se ajusta al iniciar el build. |
+| `NEXT_PUBLIC_ADMISSIONS_URL` | `https://www.unvime.edu.ar/ingresantes/` | Portal de admisiones enlazado desde el banner público. |
+| `DEMO_SIGNAL_ID` | `ecg-02` | Registro activo y sanitizado que se muestra en `/demo`. |
 
 ## Stack
 
@@ -84,6 +91,7 @@ proxy.ts                protección de rutas y renovación de sesión admin
 app/                    rutas, layouts, estilos y páginas
   layout.tsx            layout raíz: navegación, encabezado y pie
   page.tsx              home pública
+  demo/page.tsx         demo pública con el visualizador precargado
   actions/auth.ts       Server Actions de login y logout
   actions/upload.ts     Server Action de ingesta EDF/EDF+
   actions/signals.ts    Server Actions de edición, baja y restauración
@@ -102,8 +110,10 @@ app/                    rutas, layouts, estilos y páginas
 components/             UI compartida (navegación, placeholders)
   session-nav.tsx       sesión, enlace admin y logout en el encabezado
   signal-viewer.tsx     visualizador Canvas con paneo, zoom y canales
+  admissions-banner.tsx banner configurable al portal de admisiones
 lib/                    lógica de negocio (ver lib/README.md)
   catalog.ts            esquema SignalRecord y acceso a data/catalog.json
+  demo.ts               selección de la señal demo y URL de admisiones
   auth.ts               DAL de sesión, RBAC y autenticación
   auth-token.ts         payload y firma HMAC de la sesión
   auth-store.ts         usuarios, hash scrypt y estado de bloqueo
@@ -140,7 +150,10 @@ Actions sobre el filesystem local. Las señales se guardan en `public/edf/` y se
 entregan mediante la ruta `/files/[filename]`, que lee el archivo en tiempo de
 ejecución para que una carga nueva esté disponible sin reiniciar el servidor.
 La consulta del catálogo y las fichas es pública; solo las rutas `/admin/**`
-requieren una sesión de Administrador.
+requieren una sesión de Administrador. La demo de `/demo` reutiliza el
+visualizador en modo lectura con una única señal configurada por
+`DEMO_SIGNAL_ID`; la home y la demo enlazan al portal de admisiones definido en
+`NEXT_PUBLIC_ADMISSIONS_URL`.
 
 La ingesta de `/admin/upload` valida extensión, tamaño y cabecera antes de
 escribir. Luego reemplaza los datos identificatorios de la cabecera, reconstruye
@@ -223,5 +236,6 @@ ausencia de datos personales).
 | #9 | Ingesta administrativa EDF/EDF+ con validación y sanitización (completada) |
 | #10 | Edición de metadatos, baja lógica, restauración y auditoría (completada) |
 | #11 | Descarga sanitizada con SHA-256 verificado y auditoría (completada) |
-| #12 a #13 | Demo pública y UI |
+| #12 | Demo pública, banner institucional y consulta sin credenciales (completada) |
+| #13 | UI |
 | #14 | QA del prototipo |

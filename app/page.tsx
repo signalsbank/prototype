@@ -1,12 +1,25 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import {
+  AdmissionsBanner,
+  AdmissionsBannerFallback,
+} from "@/components/admissions-banner";
 
 const accesos = [
+  {
+    href: "/demo",
+    etiqueta: "Demostración",
+    titulo: "Visualizador interactivo",
+    descripcion:
+      "Recorra una señal sintética con paneo, zoom y selector de canales. No requiere iniciar sesión ni instalar software.",
+    cta: "Abrir la demo",
+  },
   {
     href: "/catalog",
     etiqueta: "Consulta pública",
     titulo: "Catálogo de señales",
     descripcion:
-      "Explore los registros EDF/EDF+ disponibles, sus metadatos académicos y canales. No requiere iniciar sesión.",
+      "Explore los registros EDF/EDF+ disponibles, sus metadatos académicos y canales. La consulta es abierta.",
     cta: "Ver catálogo",
   },
   {
@@ -16,6 +29,24 @@ const accesos = [
     descripcion:
       "Ingrese como Administrador o Consultor para acceder a las tareas de gestión del prototipo.",
     cta: "Ir al acceso",
+  },
+] as const;
+
+const propuesta = [
+  {
+    titulo: "Repositorio institucional",
+    descripcion:
+      "Un espacio académico de la UNViMe para reunir, describir y consultar señales biomédicas de uso educativo.",
+  },
+  {
+    titulo: "Uso académico",
+    descripcion:
+      "Metadatos y visualización pensados para la enseñanza, la práctica guiada y la exploración de registros EDF/EDF+.",
+  },
+  {
+    titulo: "Acceso sin instalación",
+    descripcion:
+      "Todo el recorrido funciona desde el navegador. La demo y el catálogo están disponibles sin credenciales.",
   },
 ] as const;
 
@@ -39,13 +70,52 @@ export default function Home() {
           son sintéticos y viven en este repositorio: no hay base de datos,
           backend ni servicios externos.
         </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link
+            href="/demo"
+            className="rounded-md bg-brand px-5 py-2.5 font-semibold text-surface transition hover:bg-brand-dark"
+          >
+            Ver demo interactiva
+          </Link>
+          <Link
+            href="/catalog"
+            className="rounded-md border border-line px-5 py-2.5 font-semibold transition hover:bg-surface-alt"
+          >
+            Explorar catálogo
+          </Link>
+          <Link
+            href="/login"
+            className="rounded-md border border-line px-5 py-2.5 font-semibold transition hover:bg-surface-alt"
+          >
+            Ingresar
+          </Link>
+        </div>
       </section>
 
-      <section aria-labelledby="accesos" className="mt-12">
-        <h2 id="accesos" className="sr-only">
+      <section aria-labelledby="propuesta" className="mt-16">
+        <h2 id="propuesta" className="text-2xl font-semibold tracking-tight">
+          Un repositorio pensado para la enseñanza
+        </h2>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+          {propuesta.map((item) => (
+            <li
+              key={item.titulo}
+              className="rounded-lg border border-line bg-surface p-5"
+            >
+              <h3 className="text-lg font-semibold">{item.titulo}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                {item.descripcion}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="accesos" className="mt-16">
+        <h2 id="accesos" className="text-2xl font-semibold tracking-tight">
           Accesos principales
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
           {accesos.map((acceso) => (
             <Link
               key={acceso.href}
@@ -68,6 +138,12 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <div className="mt-16">
+        <Suspense fallback={<AdmissionsBannerFallback />}>
+          <AdmissionsBanner />
+        </Suspense>
+      </div>
 
       <section
         aria-labelledby="limites"

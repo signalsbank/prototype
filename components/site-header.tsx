@@ -4,6 +4,7 @@ import { SessionNav } from "./session-nav";
 
 const navItems = [
   { href: "/", label: "Inicio" },
+  { href: "/demo", label: "Demo" },
   { href: "/catalog", label: "Catálogo" },
 ] as const;
 

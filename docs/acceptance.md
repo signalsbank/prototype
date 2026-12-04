@@ -361,7 +361,64 @@ de baja, la comprobación se hace en `proxy.ts` antes del streaming.
   la ficha, aunque no exista un botón de descarga. La descarga oficial,
   verificada y auditada se realiza únicamente por `/download/[id]`.
 
+## Issue #12 — Acceso público y demo
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa; `/` y `/demo` se generan como rutas parcialmente prerenderizadas |
+| `npm run seed:verify` | Pasa; 30 registros del seed, 9 patologías y 4 grupos etarios |
+
+### Matriz de aceptación
+
+| Criterio | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Demo sin sesión | `GET /demo` sin cookie | **Pasa:** responde `200` y muestra «Visualizador interactivo» |
+| Señal demo visible y manipulable | Inspección del HTML y `GET /files/ecg-02.edf` sin cookie | **Pasa:** el visor recibe la señal demo y el archivo responde `200`; paneo, zoom y canales usan el componente verificado en la issue #8 |
+| Señal demo configurable | Servidor con `DEMO_SIGNAL_ID=eeg-02` | **Pasa:** la página muestra la ficha de `eeg-02` y el identificador «Señal demo: eeg-02» |
+| Señal demo inexistente | Servidor con `DEMO_SIGNAL_ID=no-existe` | **Pasa:** se muestra el estado de error «La señal de demostración no está disponible» con enlace al catálogo |
+| Banner configurable | Servidor con `NEXT_PUBLIC_ADMISSIONS_URL=https://example.com/admisiones`; inspección de `/` y `/demo` | **Pasa:** el enlace aparece en ambas páginas con `target="_blank"`, `rel="noopener noreferrer"` y texto accesible |
+| Banner responsive | Inspección de las clases del bloque | **Pasa:** usa una sola columna, `flex-wrap`, `p-5`/`sm:p-6` y no fija anchos; se apila en móvil |
+| Sin acceso a administración | `GET /admin` sin cookie | **Pasa:** `307` a `/login?next=%2Fadmin` |
+| Catálogo público enlazado | Navegación principal y CTAs de la demo | **Pasa:** «Catálogo» está en el encabezado y la demo enlaza a `/catalog`; `GET /catalog` responde `200` |
+| Sin listado completo en la demo | Conteo de `data-signal-id` en `/` y `/demo` | **Pasa:** 0 tarjetas de catálogo; solo se muestra la señal demo |
+| Sin acciones de administración ni descarga | Búsqueda de `/admin` y `/download/` en el HTML de `/demo` | **Pasa:** no hay enlaces de administración ni de descarga |
+| Señal demo sin PII | `npm run seed:verify` y notas del registro | **Pasa:** la cabecera usa paciente `X` y las notas indican que el registro es sintético y sin datos personales |
+| Identificación como demostración | Inspección de la ficha demo | **Pasa:** badges «Demostración» y «Sanitizada», más la leyenda «Señal demo: ecg-02» |
+| Navegación por teclado | Inspección del componente y enlaces nativos | **Pasa:** enlaces y botones son nativos; el canvas tiene `tabIndex={0}` y atajos de flechas, Home, End y +/− |
+| Contraste y foco | Revisión de `app/globals.css` y de la paleta de la guía | **Pasa:** se usan los tokens `brand`, `ink`, `muted` y `line`; el foco visible global es de 2 px con `outline-offset` |
+| Guía de diseño | Revisión visual de la home y la demo | **Pasa:** modo claro, tarjetas con borde, radios discretos, sin sombras ni animaciones llamativas |
+| Apertura segura del portal | Inspección del enlace del banner | **Pasa:** incluye `target="_blank"` y `rel="noopener noreferrer"`; una URL inválida cae al portal institucional |
+
+### Notas técnicas
+
+- `lib/demo.ts` concentra la selección de la señal (`DEMO_SIGNAL_ID`, por
+  defecto `ecg-02`), la validación de que esté activa y sanitizada, y la lectura
+  segura de `NEXT_PUBLIC_ADMISSIONS_URL`.
+- La demo reutiliza `components/signal-viewer.tsx` en modo lectura. No incluye
+  metadatos editables, baja lógica ni enlaces de descarga.
+- `/demo` resuelve el catálogo y la configuración en cada request con `io()` y
+  un `loading.tsx`, para reflejar cambios o bajas sin recompilar.
+- El banner se renderiza en `/` y `/demo` mediante
+  `components/admissions-banner.tsx`; en la home se muestra dentro de
+  `Suspense` para no bloquear el resto del shell estático.
+- La señal por defecto (`ecg-02`) es parte del dataset sintético versionado y
+  no contiene datos personales.
+
+### Limitaciones aceptadas
+
+- La demo muestra una sola señal; la exploración completa se ofrece en
+  `/catalog`, que es público.
+- `NEXT_PUBLIC_ADMISSIONS_URL` se resuelve en el servidor para cada request;
+  no se envía a componentes cliente. Si el valor es inválido, se usa el portal
+  institucional por defecto.
+- La demo no es una vista clínica ni un visor certificado: solo demuestra el
+  componente del prototipo.
+
 ## Próximas verificaciones
 
-Las secciones de las issues #3, #12, #13 y #14
+Las secciones de las issues #3, #13 y #14
 se completarán a medida que se implementen y verifiquen esos flujos.
