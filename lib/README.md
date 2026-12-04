@@ -6,9 +6,11 @@ local, sin dependencias externas.
 
 | Módulo           | Responsabilidad                                                  | Estado / Issue |
 | :--------------- | :--------------------------------------------------------------- | :------------- |
-| `catalog.ts`     | Tipo `SignalRecord` y lectura/escritura de `data/catalog.json`   | Implementado en #2; usado en #5, #6, #10 |
-| `edf/writer.ts`  | Escritor EDF mínimo, sin dependencias                            | Implementado en #2; reutilizable en #9 y #11 |
+| `catalog.ts`     | Tipo `SignalRecord` y lectura/escritura de `data/catalog.json`   | Implementado en #2; usado en #5, #6, #9 y #10 |
+| `ingest.ts`      | Validación, sanitización y alta de cargas EDF/EDF+               | Implementado en #9 |
+| `edf/writer.ts`  | Escritor EDF mínimo, sin dependencias                            | Implementado en #2; reutilizable en #11 |
 | `edf/parser.ts`  | Parser EDF/EDF+ (cabecera, señales y anotaciones TAL)            | Implementado en #3; ver `edf/README.md` |
+| `edf/sanitizer.ts` | Reescritura de cabecera y eliminación de anotaciones TAL       | Implementado en #9 |
 | `auth.ts`        | DAL de sesión, login/logout y RBAC Admin/Consultor               | Implementado en #4 |
 | `auth-token.ts`  | Payload y firma HMAC de la cookie de sesión                      | Implementado en #4 |
 | `auth-store.ts`  | Usuarios `scrypt` y estado de intentos/bloqueo                   | Implementado en #4 |

@@ -62,6 +62,7 @@ Variables opcionales:
 | `AUTH_ADMIN_TIMEOUT_MINUTES` | `30` | Inactividad del Administrador (admite decimales para la demo). |
 | `AUTH_LOCK_MINUTES` | `15` | Duración del bloqueo por intentos fallidos. |
 | `AUTH_COOKIE_SECURE` | `0` | Poner `1` sólo si se sirve por HTTPS. |
+| `UPLOAD_MAX_MB` | `50` | Tamaño máximo de un EDF/EDF+ cargado desde `/admin/upload`. El límite de la Server Action se ajusta al iniciar el build. |
 
 ## Stack
 
@@ -84,11 +85,14 @@ app/                    rutas, layouts, estilos y páginas
   layout.tsx            layout raíz: navegación, encabezado y pie
   page.tsx              home pública
   actions/auth.ts       Server Actions de login y logout
+  actions/upload.ts     Server Action de ingesta EDF/EDF+
   login/page.tsx        acceso de demostración para gestión
   login/login-form.tsx  formulario cliente con validación
   catalog/page.tsx      catálogo público con búsqueda, filtros y papelera
   signals/[id]/page.tsx ficha pública con metadatos y canales
+  files/[filename]/     entrega EDF desde public/edf en tiempo de ejecución
   admin/page.tsx        gestión restringida al Administrador
+  admin/upload/         formulario y pantalla de resultado de la ingesta
   forbidden.tsx         UI del error 403
   not-found.tsx         página 404
   error.tsx             manejo básico de errores
@@ -102,7 +106,9 @@ lib/                    lógica de negocio (ver lib/README.md)
   auth-store.ts         usuarios, hash scrypt y estado de bloqueo
   auth-routes.ts        política de rutas públicas y solo Admin
   audit.ts              registro local de eventos
+  ingest.ts             validación, sanitización y alta de una carga EDF/EDF+
   edf/writer.ts         escritor EDF mínimo
+  edf/sanitizer.ts      sanitización de cabecera y anotaciones TAL
   edf/                  parser EDF/EDF+ (issue #3, documentado en lib/edf/README.md)
 data/
   catalog.json          metadatos de las señales
@@ -112,7 +118,7 @@ data/
 docs/
   guia-de-diseno.md     guía visual simple y formal, en modo claro
   acceptance.md         registro de verificación manual y límites
-public/edf/             archivos EDF sanitizados, servidos en local
+public/edf/             archivos EDF sanitizados; se sirven por /files/[filename]
 scripts/
   seed.ts               generador del dataset sintético
   synthetic-signals.ts  generadores determinísticos ECG/EEG
@@ -123,10 +129,19 @@ scripts/
 ## Arquitectura del prototipo
 
 Todo el estado vive en archivos del repositorio. Las lecturas se hacen desde
-Server Components leyendo `data/`, y las escrituras se harán mediante Server
-Actions sobre el filesystem local. Las señales se sirven como archivos estáticos
-desde `public/edf/`. La consulta del catálogo y las fichas es pública; solo las
-rutas `/admin/**` requieren una sesión de Administrador.
+Server Components leyendo `data/`, y las escrituras se hacen mediante Server
+Actions sobre el filesystem local. Las señales se guardan en `public/edf/` y se
+entregan mediante la ruta `/files/[filename]`, que lee el archivo en tiempo de
+ejecución para que una carga nueva esté disponible sin reiniciar el servidor.
+La consulta del catálogo y las fichas es pública; solo las rutas `/admin/**`
+requieren una sesión de Administrador.
+
+La ingesta de `/admin/upload` valida extensión, tamaño y cabecera antes de
+escribir. Luego reemplaza los datos identificatorios de la cabecera, reconstruye
+el TAL de *timekeeping* y elimina el texto de las anotaciones TAL, guarda el
+archivo con un nombre aleatorio, calcula su SHA-256, agrega la ficha al catálogo
+y registra el evento en la auditoría. Es una sanitización de prototipo, no un
+proceso certificado de anonimización.
 
 La fuente de verdad del alcance es el repositorio documental de BioSignal, en
 particular `AGENTS.md` y `content/contexto-del-proyecto.md`.
@@ -172,6 +187,8 @@ ausencia de datos personales).
   multi-instancia; no hay rate limiting por IP.
 - **Una sola instancia:** el filesystem local no es compartido ni escalable.
 - **Sin cumplimiento legal real:** la Ley 25.326 solo se demuestra en el flujo.
+- **Sanitización de prototipo:** reemplaza identificadores de cabecera y
+  anotaciones TAL, pero no es una anonimización certificada ni irreversible.
 - **Sin umbrales productivos:** no se garantizan 100 usuarios concurrentes,
   99,9 % de disponibilidad, TLS 1.3 ni≥30 FPS.
 
@@ -183,5 +200,7 @@ ausencia de datos personales).
 | #2 | Esquema de catálogo y generador de dataset EDF sintético (completada) |
 | #3 | Parser EDF/EDF+ (completada) |
 | #4 | Login, roles y sesión de demostración; consulta pública (completada) |
-| #5 a #13 | Catálogo, ficha, visualizador, ingesta, administración, descarga, demo y UI |
+| #5 a #8 | Catálogo, ficha y visualizador (completadas) |
+| #9 | Ingesta administrativa EDF/EDF+ con validación y sanitización (completada) |
+| #10 a #13 | Administración, descarga, demo y UI |
 | #14 | QA del prototipo |

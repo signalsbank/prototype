@@ -4,7 +4,7 @@ Registro de verificación manual del prototipo. **No se ejecutan pruebas
 automatizadas:** cada flujo se comprueba a mano y se deja constancia del
 resultado.
 
-- **Fecha de la verificación:** 2026-12-03
+- **Última verificación:** 2026-12-04
 - **Entorno:** Linux local, Node.js 24, Next.js 16.5.0
 - **Build:** producción (`npm run build` + `npm start`)
 
@@ -125,9 +125,10 @@ de baja, la comprobación se hace en `proxy.ts` antes del streaming.
 
 ### Limitación conocida
 
-- El enlace de descarga se muestra solo con sesión, pero los archivos EDF viven
-  en `public/edf/` y todavía se pueden pedir por URL directa. La restricción
-  efectiva, la verificación de hash y la auditoría corresponden a la issue #11.
+- El enlace de descarga se muestra solo con sesión, pero la entrega pública
+  `/files/[filename]` todavía permite pedir el archivo por URL directa. La
+  restricción efectiva, la verificación de hash y la auditoría corresponden a la
+  issue #11.
 
 ## Issue #7 — Visualizador base
 
@@ -207,7 +208,61 @@ de baja, la comprobación se hace en `proxy.ts` antes del streaming.
   correspondiente.
 - La persistencia en `localStorage` era opcional y no se incorporó.
 
+## Issue #9 — Ingesta administrativa
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa; se agrega `/admin/upload` como ruta dinámica protegida |
+
+### Matriz de aceptación
+
+| Criterio | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Acceso solo para Administrador | `GET /admin/upload` sin cookie, con Consultor y con Administrador | **Pasa:** `307` al login, `403` y `200` respectivamente |
+| Formulario completo | Inspección del HTML con sesión de Administrador | **Pasa:** selector de archivo, metadatos iniciales, confirmación, límite de 50 MB y aviso de sanitización de prototipo |
+| EDF+ válido con datos personales | Carga real desde Chromium con un EDF+ que contiene nombre, documento, fecha de nacimiento, textos TAL e identificadores de equipamiento | **Pasa:** la pantalla muestra «Carga completada», el resumen de canales, duración, frecuencia, hash y campos sanitizados |
+| Catálogo y visualización | Revisión de `data/catalog.json` y de la ficha del registro creado | **Pasa:** la entrada queda con `sanitized: true`, `status: active`, SHA-256 y archivo en `public/edf/`; el visor dibuja el canvas sin errores |
+| Disponibilidad inmediata | `GET /files/<archivo>` para un archivo cargado después del build, sin reiniciar el servidor de producción | **Pasa:** responde `200` con el tamaño completo (38,1 MB) y `application/octet-stream` |
+| Ruta de archivos segura | `GET /files/..%2F..%2Fdata%2Fauth-users.json` | **Pasa:** responde `400`; solo se admiten nombres `.edf` simples |
+| Sanitización de cabecera | Parseo del archivo guardado y búsqueda de los datos personales originales | **Pasa:** `patientId` es `X`, el registro usa un texto genérico y no quedan nombre, documento, fecha de nacimiento, transductor ni reservados originales |
+| Anotaciones TAL | Inspección del archivo guardado | **Pasa:** las 4 anotaciones de texto se eliminaron; `getAnnotations()` devuelve 0 y los onsets de *timekeeping* se conservan en `[0, 1]` |
+| Muestras preservadas | Comparación de la región de datos del EDF original y del sanitizado | **Pasa:** las muestras digitales son idénticas |
+| Extensión incorrecta | Carga de `archivo.txt` | **Pasa:** rechazo con «El archivo debe tener extensión .edf o .edf+.»; sin archivo ni entrada de catálogo |
+| Cabecera inválida | Carga de 600 bytes con extensión `.edf` | **Pasa:** rechazo con el mensaje del parser; sin escrituras |
+| Tamaño excedido | Límite forzado a `UPLOAD_MAX_MB=0.001` y archivo de 2 KB | **Pasa:** rechazo con «El archivo supera el límite…»; sin escrituras |
+| Metadatos incompletos | Envío con nombre vacío | **Pasa:** rechazo con errores por campo; sin escrituras |
+| Confirmación obligatoria | Envío sin marcar la confirmación | **Pasa:** rechazo con mensaje y error en el campo de confirmación |
+| Auditoría | Revisión de `data/audit.log.json` después de cargas válidas y rechazadas | **Pasa:** cada operación registra `ingest.upload`, usuario, objetivo, resultado, detalle y fecha |
+| Rendimiento | Ingesta completa de un EDF válido de 38,1 MB en un directorio aislado | **Pasa:** 176 ms, muy por debajo de los 30 s |
+| Sin base de datos ni API externa | Revisión del flujo | **Pasa:** solo Server Action, parser/sanitizador y filesystem local |
+
+### Notas técnicas
+
+- La validación de extensión, tamaño, metadatos y confirmación ocurre antes de
+  leer el archivo completo y antes de escribir cualquier dato.
+- La Server Action usa `requireAdmin()` además de la protección de `proxy.ts`.
+- Si falla la escritura del catálogo después de guardar el archivo, el archivo
+  recién creado se elimina para no dejar el repositorio a medias.
+- El límite de la Server Action y el búfer del proxy se configuran como
+  `UPLOAD_MAX_MB + 10` MB para que un archivo apenas excedido llegue a la acción
+  y reciba un mensaje claro. Sin `proxyClientMaxBodySize`, el proxy truncaría
+  las cargas de más de 10 MB antes de la Server Action.
+- Los EDF se entregan con `app/files/[filename]/route.ts` en lugar de depender
+  del servidor estático de `public/`: así un archivo cargado después del build
+  se puede visualizar y descargar sin reiniciar.
+- Los datos de prueba se restauraron después de la verificación: el catálogo
+  volvió a 30 registros y se eliminaron los archivos cargados.
+
+### Limitación aceptada
+
+- La sanitización es de prototipo. No certifica anonimización, no evalúa
+  reidentificación y no debe usarse con datos personales reales.
+
 ## Próximas verificaciones
 
-Las secciones de las issues #3, #9, #10, #11, #12, #13 y #14
+Las secciones de las issues #3, #10, #11, #12, #13 y #14
 se completarán a medida que se implementen y verifiquen esos flujos.

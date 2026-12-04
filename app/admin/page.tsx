@@ -14,16 +14,22 @@ const acciones = [
     titulo: "Carga de señales",
     descripcion: "Ingesta local de EDF/EDF+ con validación y anonimización.",
     issue: 9,
+    href: "/admin/upload",
+    disponible: true,
   },
   {
     titulo: "Curaduría de metadatos",
     descripcion: "Edición de fichas, baja lógica y restauración con auditoría.",
     issue: 10,
+    href: null,
+    disponible: false,
   },
   {
     titulo: "Descarga sanitizada",
     descripcion: "Exportación del EDF con hash verificado y registro de auditoría.",
     issue: 11,
+    href: null,
+    disponible: false,
   },
 ] as const;
 
@@ -38,8 +44,8 @@ export default async function AdminPage() {
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Administración</h1>
       <p className="mt-3 leading-7 text-muted">
         Acceso permitido para <span className="font-semibold text-ink">{session.displayName}</span>{" "}
-        ({ROLE_LABELS[session.role]}). Las acciones de gestión se habilitan en los próximos
-        incrementos.
+        ({ROLE_LABELS[session.role]}). La carga de señales ya está disponible; el
+        resto de las acciones de gestión se habilita en los próximos incrementos.
       </p>
 
       <ul className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -48,11 +54,31 @@ export default async function AdminPage() {
             key={accion.titulo}
             className="rounded-lg border border-line bg-surface-alt p-5"
           >
-            <h2 className="text-lg font-semibold">{accion.titulo}</h2>
+            <h2 className="text-lg font-semibold">
+              {accion.disponible && accion.href ? (
+                <Link
+                  href={accion.href}
+                  className="rounded hover:text-brand-dark hover:underline"
+                >
+                  {accion.titulo}
+                </Link>
+              ) : (
+                accion.titulo
+              )}
+            </h2>
             <p className="mt-2 text-sm leading-6 text-muted">{accion.descripcion}</p>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-brand-dark">
-              Issue #{accion.issue}
-            </p>
+            {accion.disponible && accion.href ? (
+              <Link
+                href={accion.href}
+                className="mt-4 inline-block text-sm font-semibold text-brand-dark hover:underline"
+              >
+                Iniciar carga
+              </Link>
+            ) : (
+              <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-brand-dark">
+                Issue #{accion.issue}
+              </p>
+            )}
           </li>
         ))}
       </ul>

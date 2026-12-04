@@ -255,7 +255,7 @@ export default async function SignalPage({ params }: SignalPageProps) {
 
               {session && record.sanitized ? (
                 <a
-                  href={`/edf/${record.filename}`}
+                  href={`/files/${encodeURIComponent(record.filename)}`}
                   download
                   className="rounded-md border border-line px-4 py-2 text-center text-sm font-semibold transition hover:bg-surface-alt"
                 >
@@ -405,7 +405,7 @@ export default async function SignalPage({ params }: SignalPageProps) {
           ventanas y el análisis interactivo se completan en la issue #8.
         </p>
         <SignalViewer
-          src={`/edf/${record.filename}`}
+          src={`/files/${encodeURIComponent(record.filename)}`}
           title={record.displayName}
         />
       </section>

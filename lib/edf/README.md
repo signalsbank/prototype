@@ -32,6 +32,30 @@ Hace lo anterior y además expone acceso a muestras y anotaciones.
 type EdfInput = ArrayBuffer | ArrayBufferView; // Buffer de Node es un Uint8Array
 ```
 
+### `sanitizeEdf(input: EdfInput): SanitizedEdf`
+
+Valida el archivo y devuelve una **copia** sanitizada sin modificar la entrada:
+
+- Reemplaza el campo de paciente por `X` (nombre, documento, fecha de
+  nacimiento, sexo e identificaciones locales).
+- Reemplaza el identificador del registro por un texto genérico.
+- Sanitiza transductores, prefiltros y campos reservados de las señales.
+- Elimina el texto de todas las anotaciones TAL y reconstruye únicamente el TAL
+  de *timekeeping* de cada registro para conservar los onsets de EDF+.
+- Conserva las muestras digitales, las etiquetas, las unidades y los rangos.
+
+```ts
+import { sanitizeEdf } from "@/lib/edf/sanitizer";
+
+const sanitized = sanitizeEdf(await readFile("public/edf/entrada.edf"));
+console.log(sanitized.report.annotationsRemoved);
+await writeFile("public/edf/sanitizada.edf", sanitized.bytes);
+```
+
+`report` informa los campos sanitizados, las anotaciones eliminadas y los
+registros procesados. La sanitización es de prototipo: no es un proceso
+certificado de anonimización.
+
 ## Tipos
 
 ### `EdfHeader`
@@ -145,7 +169,7 @@ lanzan como `RangeError`.
 ### Navegador
 
 ```ts
-const response = await fetch("/edf/ecg-01.edf");
+const response = await fetch("/files/ecg-01.edf");
 const edf = parseEdf(await response.arrayBuffer());
 
 const canal = edf.header.signals[0];
@@ -169,8 +193,8 @@ console.log(edf.header.durationSeconds, edf.header.signals.length);
 
 ## Limitaciones
 
-- No se escribe EDF; la escritura pertenece al generador del dataset y a la
-  futura sanitización.
+- El parser no escribe EDF; `edf/writer.ts` genera archivos nuevos y
+  `edf/sanitizer.ts` reescribe una copia preservando las muestras.
 - No se soportan BDF/BDF+, CSV, JSON ni MATLAB.
 - No se admiten EDF+ con duración de registro `0` (sin señales ordinarias).
 - En EDF+D con `-1`, la cantidad de registros se deriva del tamaño del archivo;
