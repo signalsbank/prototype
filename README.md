@@ -237,5 +237,5 @@ ausencia de datos personales).
 | #10 | Edición de metadatos, baja lógica, restauración y auditoría (completada) |
 | #11 | Descarga sanitizada con SHA-256 verificado y auditoría (completada) |
 | #12 | Demo pública, banner institucional y consulta sin credenciales (completada) |
-| #13 | UI |
+| #13 | Guía de diseño, responsive y accesibilidad WCAG 2.1 AA (completada) |
 | #14 | QA del prototipo |

@@ -38,9 +38,15 @@ function SignalRow({
       <td className="px-4 py-4">
         <p className="font-semibold leading-5">{record.displayName}</p>
         <p className="mt-1 font-mono text-xs text-muted">{record.id}</p>
+        <p className="mt-1 text-xs text-muted md:hidden">
+          {record.signalType} · actualizada{" "}
+          <time dateTime={record.updatedAt}>{formatDate(record.updatedAt)}</time>
+        </p>
       </td>
-      <td className="px-4 py-4 text-sm">{record.signalType}</td>
-      <td className="px-4 py-4 text-sm text-muted">
+      <td className="hidden px-4 py-4 text-sm md:table-cell">
+        {record.signalType}
+      </td>
+      <td className="hidden px-4 py-4 text-sm text-muted md:table-cell">
         <time dateTime={record.updatedAt}>{formatDate(record.updatedAt)}</time>
       </td>
       <td className="px-4 py-4">
@@ -77,18 +83,18 @@ function SignalTable({
   label: string;
 }) {
   return (
-    <div className="mt-4 overflow-x-auto rounded-lg border border-line bg-surface">
-      <table className="w-full min-w-[44rem] border-collapse text-left">
+    <div className="mt-4 rounded-lg border border-line bg-surface md:overflow-x-auto">
+      <table className="w-full border-collapse text-left md:min-w-[44rem]">
         <caption className="sr-only">{label}</caption>
         <thead className="bg-surface-alt text-xs font-semibold uppercase tracking-wider text-muted">
           <tr>
             <th scope="col" className="px-4 py-3">
               Señal
             </th>
-            <th scope="col" className="px-4 py-3">
+            <th scope="col" className="hidden px-4 py-3 md:table-cell">
               Tipo
             </th>
-            <th scope="col" className="px-4 py-3">
+            <th scope="col" className="hidden px-4 py-3 md:table-cell">
               Última actualización
             </th>
             <th scope="col" className="px-4 py-3">

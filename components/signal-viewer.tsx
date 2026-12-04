@@ -659,7 +659,7 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
   )}. Ganancia global ${formatGain(globalGain)}.`;
 
   return (
-    <div className="mt-6">
+    <div className="mt-6 [&_button]:min-h-11 [&_select]:min-h-11">
       {loading ? (
         <div
           role="status"
@@ -717,7 +717,7 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
                 <button
                   type="button"
                   onClick={() => handleZoomTime(0.8)}
-                  aria-label="Acercar eje temporal"
+                  aria-label="Zoom X +, acercar el eje temporal"
                   className="rounded-md border border-line px-3 py-2 text-sm font-semibold transition hover:bg-surface-alt"
                 >
                   Zoom X +
@@ -725,7 +725,7 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
                 <button
                   type="button"
                   onClick={() => handleZoomTime(1.25)}
-                  aria-label="Alejar eje temporal"
+                  aria-label="Zoom X −, alejar el eje temporal"
                   className="rounded-md border border-line px-3 py-2 text-sm font-semibold transition hover:bg-surface-alt"
                 >
                   Zoom X −
@@ -775,6 +775,7 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
                   step={0.1}
                   value={Math.min(windowStart, maxStart)}
                   onChange={handleWindowStartChange}
+                  aria-valuetext={formatSeconds(windowStart)}
                   className="mt-3 w-full accent-brand"
                 />
               </div>
@@ -806,6 +807,7 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
                   step={0.25}
                   value={globalGain}
                   onChange={handleGlobalGainChange}
+                  aria-valuetext={formatGain(globalGain)}
                   className="mt-2 w-full accent-brand"
                 />
               </div>
@@ -822,7 +824,7 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
                     id="viewer-channel"
                     value={selectedChannelIndex ?? ""}
                     onChange={handleChannelSelection}
-                    className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                    className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
                   >
                     {channels.map((channel) => (
                       <option key={channel.index} value={channel.index}>
@@ -848,6 +850,7 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
                     value={selectedChannelGain}
                     onChange={handleChannelGainChange}
                     disabled={!selectedChannel}
+                    aria-valuetext={formatGain(selectedChannelGain)}
                     className="mt-4 w-full accent-brand disabled:opacity-50"
                   />
                 </div>
@@ -887,7 +890,8 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
 
           <details className="rounded-lg border border-line bg-surface p-4">
             <summary className="cursor-pointer text-sm font-semibold">
-              Canales ({visibleChannels.length} de {channels.length} visibles)
+              Canales visibles: {visibleChannels.length} de {channels.length}{" "}
+              (seleccionar)
             </summary>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
@@ -933,7 +937,7 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
                       onClick={() => moveChannel(index, -1)}
                       disabled={position === 0}
                       aria-label={`Subir ${channel.label}`}
-                      className="rounded border border-line px-2 py-1 text-xs font-semibold transition hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
+                      className="min-w-11 rounded border border-line px-2 py-1 text-xs font-semibold transition hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       ↑
                     </button>
@@ -942,7 +946,7 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
                       onClick={() => moveChannel(index, 1)}
                       disabled={position === channelOrder.length - 1}
                       aria-label={`Bajar ${channel.label}`}
-                      className="rounded border border-line px-2 py-1 text-xs font-semibold transition hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
+                      className="min-w-11 rounded border border-line px-2 py-1 text-xs font-semibold transition hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       ↓
                     </button>
@@ -961,7 +965,7 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
           {visibleChannels.length > 0 ? (
             <div
               ref={containerRef}
-              className="overflow-hidden rounded-lg border border-line bg-surface"
+              className="overflow-hidden rounded-lg border border-line bg-surface focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2"
             >
               <canvas
                 ref={canvasRef}
@@ -969,12 +973,13 @@ export function SignalViewer({ src, title }: SignalViewerProps) {
                 tabIndex={0}
                 aria-label={canvasLabel}
                 aria-describedby="viewer-help"
+                aria-keyshortcuts="ArrowLeft ArrowRight Home End + -"
                 onKeyDown={handleCanvasKeyDown}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerEnd}
                 onPointerCancel={handlePointerEnd}
-                className="block w-full cursor-grab touch-pan-y active:cursor-grabbing"
+                className="block w-full cursor-grab touch-pan-y focus-visible:outline-none active:cursor-grabbing"
               >
                 {canvasLabel}
               </canvas>

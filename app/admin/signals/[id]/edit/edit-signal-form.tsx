@@ -47,6 +47,7 @@ export function EditSignalForm({ record }: { record: EditableSignal }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const confirmCheckboxRef = useRef<HTMLInputElement>(null);
+  const deleteTriggerRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descriptionId = useId();
 
@@ -65,14 +66,58 @@ export function EditSignalForm({ record }: { record: EditableSignal }) {
   useEffect(() => {
     if (!showDialog) return;
 
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : deleteTriggerRef.current;
     confirmCheckboxRef.current?.focus();
 
+    function getFocusableElements(): HTMLElement[] {
+      const dialog = dialogRef.current;
+      if (!dialog) return [];
+      return Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+    }
+
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setConfirmOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setConfirmOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusable = getFocusableElements();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || !dialogRef.current?.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        (active === last || !dialogRef.current?.contains(active))
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
     }
 
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus();
+    };
   }, [showDialog]);
 
   return (
@@ -128,7 +173,7 @@ export function EditSignalForm({ record }: { record: EditableSignal }) {
                 aria-describedby={
                   fieldErrors?.displayName ? "displayName-error" : undefined
                 }
-                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
               />
               <FieldError id="displayName-error">
                 {fieldErrors?.displayName}
@@ -148,7 +193,7 @@ export function EditSignalForm({ record }: { record: EditableSignal }) {
                 aria-describedby={
                   fieldErrors?.signalType ? "signalType-error" : undefined
                 }
-                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
               >
                 {SIGNAL_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -176,7 +221,7 @@ export function EditSignalForm({ record }: { record: EditableSignal }) {
                 aria-describedby={
                   fieldErrors?.pathology ? "pathology-error" : undefined
                 }
-                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
               />
               <FieldError id="pathology-error">{fieldErrors?.pathology}</FieldError>
             </div>
@@ -196,7 +241,7 @@ export function EditSignalForm({ record }: { record: EditableSignal }) {
                 aria-describedby={
                   fieldErrors?.ageGroup ? "ageGroup-error" : undefined
                 }
-                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
               />
               <FieldError id="ageGroup-error">{fieldErrors?.ageGroup}</FieldError>
             </div>
@@ -216,7 +261,7 @@ export function EditSignalForm({ record }: { record: EditableSignal }) {
                 aria-describedby={
                   fieldErrors?.equipment ? "equipment-error" : undefined
                 }
-                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
               />
               <FieldError id="equipment-error">
                 {fieldErrors?.equipment}
@@ -235,7 +280,7 @@ export function EditSignalForm({ record }: { record: EditableSignal }) {
                 defaultValue={record.notes}
                 aria-invalid={Boolean(fieldErrors?.notes)}
                 aria-describedby={fieldErrors?.notes ? "notes-error" : "notes-help"}
-                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
               />
               <p id="notes-help" className="mt-1 text-sm text-muted">
                 Opcional. Si se deja vacío se guarda una descripción genérica.
@@ -276,6 +321,7 @@ export function EditSignalForm({ record }: { record: EditableSignal }) {
             restaurarla desde la papelera del Administrador.
           </p>
           <button
+            ref={deleteTriggerRef}
             type="button"
             onClick={() => setConfirmOpen(true)}
             className="mt-4 rounded-md border border-red-400 bg-surface px-4 py-2 text-sm font-semibold text-red-800 transition hover:bg-red-100"

@@ -418,7 +418,61 @@ de baja, la comprobación se hace en `proxy.ts` antes del streaming.
 - La demo no es una vista clínica ni un visor certificado: solo demuestra el
   componente del prototipo.
 
+## Issue #13 — Guía de diseño, responsive y accesibilidad
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa; 13 rutas generadas |
+| Lighthouse 12.8.2 (solo accesibilidad) | **100** en `/`, `/catalog`, `/signals/ecg-01`, `/demo` y `/login` |
+| Medición a 375 px (CDP, Chromium headless) | `scrollWidth = 375` en `/`, `/catalog`, `/signals/ecg-01`, `/demo`, `/login`, `/admin`, `/admin/signals`, `/admin/signals/ecg-01/edit` y `/admin/upload` |
+
+### Matriz de aceptación
+
+| Criterio | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Consulta pública solo con teclado | Recorrido catálogo → ficha → visor con `Tab`, `Enter`, flechas, `Home`, `End`, `+` y `−`, sin sesión | **Pasa:** enlaces, filtros y botones son nativos; el canvas recibe foco y expone atajos |
+| Login y administración solo con teclado | Recorrido de `/login`, `/admin`, tablas y formularios de edición/carga | **Pasa:** todos los controles son nativos y el orden de tabulación sigue el contenido |
+| Sin scroll horizontal a 375 px | Medición de `document.documentElement.scrollWidth` en las rutas públicas y administrativas | **Pasa:** todas las rutas miden exactamente 375 px |
+| Controles del visualizador accesibles | Revisión de nombres, etiquetas y foco del canvas, sliders y botones | **Pasa:** el canvas tiene nombre y descripción; sliders usan `aria-valuetext`; los botones simbólicos tienen `aria-label`; el foco se dibuja sobre el contenedor |
+| Contraste AA | Cálculo de ratios de los tokens principales | **Pasa:** `muted` 5,76:1 sobre blanco y 5,38:1 sobre `surface-alt`; `brand` 8,66:1; `brand-dark` 10,14:1 sobre `brand-soft` |
+| Guía de diseño documentada y aplicada | Revisión de `docs/guia-de-diseno.md` y de las pantallas | **Pasa:** modo claro único, paleta institucional, tipografía del sistema, espaciado, responsive y verificación accesible |
+| Lighthouse ≥ 90 | Ejecución en home, catálogo y ficha | **Pasa:** 100 en las tres pantallas |
+| Vista móvil con 1–2 canales | Carga de la ficha y la demo con viewport de 375 px | **Pasa:** el visualizador oculta desde el tercer canal y muestra «Canales visibles: 2 de N» |
+| Cambio de canales en móvil | Apertura de «Canales visibles» y uso de «Mostrar todos», casillas, «Solo» y flechas | **Pasa:** los controles son alcanzables y modifican la vista sin desbordes |
+| Foco visible y etiquetas | Inspección de estilos globales y de los formularios | **Pasa:** `:focus-visible` global de 2 px; todos los campos tienen etiqueta visible y los errores usan `aria-describedby` |
+| Enlace de salto y textos alternativos | Inspección del layout y de los controles gráficos | **Pasa:** «Saltar al contenido principal» es el primer enlace; canvas, íconos decorativos y banner tienen texto alternativo o `aria-hidden` |
+| Mensajes de error y estados vacíos | Catálogo sin resultados, demo sin señal, error del visor y formularios inválidos | **Pasa:** cada estado tiene título, explicación y una acción de recuperación |
+| Diálogo de baja lógica | Apertura con teclado, `Tab`, `Shift+Tab`, `Escape` y retorno de foco | **Pasa:** el foco entra en la confirmación, queda atrapado en el diálogo y vuelve al botón de origen al cerrar |
+
+### Notas técnicas
+
+- `app/globals.css` define el modo claro único, el foco visible y la reducción
+  de movimiento para `prefers-reduced-motion`.
+- El visualizador detecta `(max-width: 767px)` al cargar y deja visibles los dos
+  primeros canales; el resto se administra desde el bloque «Canales visibles».
+- Las tablas de administración ocultan las columnas secundarias por debajo de
+  `md` (768 px) y muestran tipo y fecha dentro de la celda principal.
+- El canvas usa `role="img"`, `tabIndex={0}`, nombre accesible, descripción y
+  anillo de foco en el contenedor para que `overflow-hidden` no lo recorte.
+- Los sliders del visor informan el valor con `aria-valuetext`; los botones
+  «Zoom X +/−» incluyen el texto visible en su nombre accesible.
+- El diálogo de baja lógica atrapa `Tab` y `Shift+Tab`, cierra con `Escape` y
+  devuelve el foco al botón que lo abrió.
+
+### Limitaciones aceptadas
+
+- Lighthouse se ejecutó sobre las rutas públicas indicadas; las rutas
+  administrativas se verificaron con sesión mediante medición de ancho y
+  recorrido manual, no con Lighthouse.
+- La verificación de teclado es manual y no reemplaza una auditoría formal de
+  accesibilidad ni pruebas con lectores de pantalla reales.
+- El prototipo no implementa tema oscuro ni detección de la preferencia del
+  sistema, por decisión de alcance.
+
 ## Próximas verificaciones
 
-Las secciones de las issues #3, #13 y #14
-se completarán a medida que se implementen y verifiquen esos flujos.
+La sección de la issue #14 se completará al ejecutar la QA final del prototipo.

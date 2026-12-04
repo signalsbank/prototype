@@ -47,7 +47,7 @@ export function LoginForm({ initialNext, initialMessage }: LoginFormProps) {
           autoComplete="username"
           aria-invalid={Boolean(state.fieldErrors?.username)}
           aria-describedby={state.fieldErrors?.username ? "username-error" : undefined}
-          className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 outline-none focus:border-brand"
+          className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 focus:border-brand"
         />
         {state.fieldErrors?.username ? (
           <p id="username-error" className="mt-1 text-sm text-red-700">
@@ -69,7 +69,7 @@ export function LoginForm({ initialNext, initialMessage }: LoginFormProps) {
           autoComplete="current-password"
           aria-invalid={Boolean(state.fieldErrors?.password)}
           aria-describedby={state.fieldErrors?.password ? "password-error" : undefined}
-          className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 outline-none focus:border-brand"
+          className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 focus:border-brand"
         />
         {state.fieldErrors?.password ? (
           <p id="password-error" className="mt-1 text-sm text-red-700">

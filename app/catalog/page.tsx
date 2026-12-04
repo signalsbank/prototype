@@ -271,7 +271,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
               type="search"
               defaultValue={filters.q}
               placeholder="Nombre, patología o notas"
-              className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+              className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
             />
           </div>
 
@@ -283,7 +283,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
               id="type"
               name="type"
               defaultValue={filters.type}
-              className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+              className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
             >
               <option value="">Todos</option>
               {SIGNAL_TYPES.map((type) => (
@@ -302,7 +302,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
               id="pathology"
               name="pathology"
               defaultValue={filters.pathology}
-              className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+              className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
             >
               <option value="">Todas</option>
               {pathologies.map((pathology) => (
@@ -321,7 +321,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
               id="ageGroup"
               name="ageGroup"
               defaultValue={filters.ageGroup}
-              className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+              className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
             >
               <option value="">Todos</option>
               {ageGroups.map((ageGroup) => (
@@ -340,7 +340,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
               id="sort"
               name="sort"
               defaultValue={filters.sort}
-              className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+              className="mt-2 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -367,6 +367,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
         </div>
       </form>
 
+      <h2 className="sr-only">Resultados del catálogo</h2>
       <p role="status" aria-live="polite" className="mt-8 text-sm text-muted">
         Mostrando <span className="font-semibold text-ink">{results.length}</span> de{" "}
         <span className="font-semibold text-ink">{activeRecords.length}</span> señales

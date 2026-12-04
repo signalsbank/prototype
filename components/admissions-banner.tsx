@@ -29,7 +29,7 @@ export function AdmissionsBannerContent({ url }: AdmissionsBannerContentProps) {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Portal de admisiones de la UNViMe (se abre en una nueva pestaña)"
+        aria-label="Visitar el portal de admisiones de la UNViMe (se abre en una nueva pestaña)"
         className="mt-4 inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-semibold text-surface transition hover:bg-brand-dark"
       >
         Visitar el portal de admisiones

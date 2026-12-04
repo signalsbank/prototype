@@ -58,6 +58,27 @@ Reglas:
 - Radios discretos: `rounded-md` para controles y `rounded-lg` para tarjetas.
 - Bordes de 1 px con `border-line`. Sin sombras salvo elevación puntual.
 
+## Responsive
+
+El prototipo se diseña primero para móvil y se amplía con los puntos de corte
+de Tailwind (`sm: 640 px`, `md: 768 px`, `lg: 1024 px`).
+
+- **Móvil y tablet (< 768 px):** una sola columna, controles de al menos 44 px
+  de alto, texto sin truncar y sin desplazamiento horizontal de página.
+  Las tablas administrativas ocultan las columnas secundarias y muestran esos
+  datos dentro de la celda principal.
+- **Escritorio (≥ 1024 px):** el catálogo usa hasta tres columnas, la ficha
+  combina metadatos y acciones en dos columnas y el visualizador muestra hasta
+  32 canales.
+- **Visualizador en móvil:** abre con 1–2 canales visibles para evitar un
+  gráfico ilegible. El bloque «Canales visibles» permite mostrar, ocultar,
+  aislar y reordenar canales; «Mostrar todos» restaura la vista completa.
+- **Contenedores:** usar `max-w-6xl` con `px-4 sm:px-6`, `flex-wrap` en barras
+  de acciones y `min-w-0` en columnas de grillas cuando haya contenido largo.
+- **Sin desbordes:** ningún elemento debe superar el ancho del viewport a
+  375 px. Las tablas anchas solo pueden desplazarse dentro de su propio
+  contenedor y a partir de `md`.
+
 ## Componentes
 
 ### Encabezado
@@ -92,14 +113,57 @@ Reglas:
 - La información secundaria va en `text-muted`; los datos clave en `text-ink`.
 - Estados vacíos y de error explícitos, sin mensajes técnicos internos.
 
+### Visualizador
+
+- El canvas es enfocable (`tabIndex={0}`), tiene un nombre accesible que resume
+  canales y ventana temporal y un texto alternativo interno.
+- Los controles tienen etiqueta visible; los botones que solo muestran símbolos
+  (`↑`, `↓`) incluyen `aria-label` con el nombre del canal.
+- El foco del canvas se dibuja sobre el contenedor para que no quede recortado
+  por `overflow-hidden`.
+- Atajos: flechas para desplazar, `Home`/`End` para los extremos y `+`/`−`
+  para el zoom temporal.
+
+### Diálogos
+
+- Usar `role="dialog"`, `aria-modal="true"` y un título asociado con
+  `aria-labelledby`.
+- Al abrir, mover el foco al primer control; al cerrar, devolverlo al botón que
+  abrió el diálogo.
+- Atrapar `Tab` y `Shift+Tab` dentro del diálogo y cerrar con `Escape`.
+
 ## Accesibilidad mínima
 
-- Contraste AA para texto y controles.
-- Foco visible en todos los elementos interactivos.
+- Contraste AA (4,5:1 para texto normal y 3:1 para texto grande y controles)
+  en todas las pantallas principales.
+- Foco visible con `outline` de 2 px en color de marca; no eliminar el foco con
+  `outline-none` sin reemplazarlo por otro indicador equivalente.
 - Enlace «Saltar al contenido principal» al inicio del layout.
-- Navegación completa por teclado.
-- Textos alternativos y `aria-label` en controles gráficos.
-- No transmitir información únicamente por color.
+- Navegación completa por teclado en catálogo, ficha, visualizador, login y
+  administración.
+- Etiquetas visibles en todos los campos; errores asociados con
+  `aria-describedby` y anunciados con `role="alert"`.
+- Textos alternativos y `aria-label` en controles gráficos; valores de sliders
+  expuestos con `aria-valuetext`.
+- No transmitir información únicamente por color; acompañar con texto o íconos.
+- Respetar `prefers-reduced-motion`: sin desplazamientos suaves ni animaciones
+  cuando el usuario lo solicite.
+- Mensajes de error y estados vacíos en lenguaje claro, sin detalles internos.
+
+## Verificación
+
+Antes de cerrar un cambio de interfaz:
+
+1. Ejecutar `npm run typecheck`, `npm run lint` y `npm run build`.
+2. Recorrer catálogo → ficha → visor solo con `Tab`, `Enter`, flechas, `Home`,
+   `End`, `+` y `−`, sin iniciar sesión.
+3. Repetir el recorrido en login y administración, incluido el diálogo de baja
+   lógica (`Tab`, `Shift+Tab`, `Escape`).
+4. Revisar a 375 px de ancho: sin scroll horizontal de página, controles
+   alcanzables y texto legible.
+5. Ejecutar Lighthouse en `/`, `/catalog` y una ficha; accesibilidad ≥ 90.
+6. Comprobar contraste, foco visible, etiquetas, nombres accesibles y estados
+   vacíos con la checklist manual de `docs/acceptance.md`.
 
 ## Contenido
 

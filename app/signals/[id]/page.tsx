@@ -445,8 +445,9 @@ export default async function SignalPage({
           Visualizador
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Render multicanal con un eje temporal común. La navegación por
-          ventanas y el análisis interactivo se completan en la issue #8.
+          Render multicanal con un eje temporal común. Arrastre el gráfico o use
+          las flechas del teclado para desplazar la ventana, la rueda o las
+          teclas + y − para hacer zoom, y el selector para elegir canales.
         </p>
         <SignalViewer
           src={`/files/${encodeURIComponent(record.filename)}`}
