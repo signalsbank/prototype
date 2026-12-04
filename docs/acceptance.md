@@ -166,7 +166,48 @@ de baja, la comprobación se hace en `proxy.ts` antes del streaming.
 - La validación de rendimiento se hizo con Chromium headless y cambios
   continuos en el control de inicio de ventana.
 
+## Issue #8 — Visualizador interactivo
+
+### Comprobaciones técnicas
+
+| Comando | Resultado |
+| :--- | :--- |
+| `npm run typecheck` | Pasa sin errores |
+| `npm run lint` | Pasa sin errores |
+| `npm run build` | Pasa |
+
+### Matriz de aceptación
+
+| Criterio | Procedimiento | Resultado |
+| :--- | :--- | :--- |
+| Paneo con arrastre | Arrastre horizontal sobre el canvas | **Pasa:** 0–5 s → 1,6–6,6 s |
+| Límites del paneo | Arrastre extremo a la derecha y a la izquierda | **Pasa:** se detiene en 0–5 s y en 5–10 s |
+| Zoom temporal | Botones «Zoom X +» / «Zoom X −» | **Pasa:** 9,4 s → 7,5 s → 9,4 s |
+| Zoom centrado en el cursor | Rueda sobre el canvas | **Pasa:** 0–9,4 s → 0,8–8,3 s alrededor del cursor |
+| Escala 25 mm/s | Botón «25 mm/s» | **Pasa:** badge visible y ventana de 9,4 s para el ancho disponible |
+| Zoom de amplitud global | Control de ganancia global a `x2` | **Pasa:** etiqueta «Ganancia global: x2» |
+| Zoom de amplitud por canal | Botón «10 mm/mV (ECG)» | **Pasa:** badge visible y canal I con ganancia `x9.09` |
+| Reset de zoom y ganancias | «Restablecer ganancias» y «Vista inicial» | **Pasa:** vuelve a `x1`, quita badges y restaura 0–5 s |
+| Mostrar/ocultar canales | Checkbox del canal II | **Pasa:** 12 → 11 canales y canvas de 800 → 736 px |
+| Modo «Solo» | Botón «Solo» del canal I | **Pasa:** 1 de 12 canales y canvas de 96 px |
+| Mostrar todos | Botón «Mostrar todos» | **Pasa:** vuelve a 12 canales y 800 px |
+| Reordenar canales | Botón «Bajar I» | **Pasa:** el orden pasa de I, II a II, I |
+| Teclado | Canvas enfocado + flecha derecha | **Pasa:** 0,8–8,3 s → 1,6–9,1 s |
+| Rendimiento con 19 canales | 1,1 s de cambios continuos de ventana | **Pasa:** 68 cuadros, 61 FPS |
+| Rendimiento con 32 canales | 1,1 s de cambios continuos de ventana | **Pasa:** 67 cuadros, 61 FPS |
+| Móvil | Viewport de 375 px y DPR 2 | **Pasa:** 2 de 12 canales, canvas de 160 px CSS, `scrollWidth` = 375 px |
+| Errores de consola | Captura de `Log` y excepciones durante toda la prueba | **Pasa:** sin errores |
+
+### Notas técnicas
+
+- Los gestos se probaron con eventos nativos de Chromium (arrastre, rueda y
+  teclado) y los controles con sus eventos de React.
+- La ganancia global se multiplica por la ganancia de cada canal.
+- Los presets se muestran como badges activos y se quitan al modificar el zoom
+  correspondiente.
+- La persistencia en `localStorage` era opcional y no se incorporó.
+
 ## Próximas verificaciones
 
-Las secciones de las issues #3, #8, #9, #10, #11, #12, #13 y #14
+Las secciones de las issues #3, #9, #10, #11, #12, #13 y #14
 se completarán a medida que se implementen y verifiquen esos flujos.

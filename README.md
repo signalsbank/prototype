@@ -94,7 +94,7 @@ app/                    rutas, layouts, estilos y páginas
   error.tsx             manejo básico de errores
 components/             UI compartida (navegación, placeholders)
   session-nav.tsx       sesión, enlace admin y logout en el encabezado
-  signal-viewer.tsx     visualizador Canvas con parseo EDF en el navegador
+  signal-viewer.tsx     visualizador Canvas con paneo, zoom y canales
 lib/                    lógica de negocio (ver lib/README.md)
   catalog.ts            esquema SignalRecord y acceso a data/catalog.json
   auth.ts               DAL de sesión, RBAC y autenticación
